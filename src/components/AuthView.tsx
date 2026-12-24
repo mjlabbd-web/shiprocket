@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 
 interface AuthViewProps {
@@ -14,6 +14,16 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
   const [inviteCode, setInviteCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) {
+      setInviteCode(ref.toUpperCase());
+      setMode('signup');
+    }
+  }, []);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -31,12 +41,11 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
       return;
     }
     setError(null);
-    onLogin(`+880 ${cleaned}`, inviteCode.trim() || undefined);
+    onLogin(`+880 ${cleaned}`, inviteCode.trim().toUpperCase() || undefined);
   };
 
   return (
     <div className="min-h-screen w-full bg-[#3A7BF8] flex flex-col">
-      {/* Top blue hero area matching the exact drax login screenshot */}
       <div className="relative bg-gradient-to-b from-[#3E7FFA] to-[#3474F4] text-white px-7 pt-10 pb-16 sm:pt-14 sm:pb-20">
         {onBack && (
           <button
@@ -72,10 +81,8 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
         </div>
       </div>
 
-      {/* Rounded white sheet overlapping blue background */}
       <div className="flex-1 bg-white rounded-t-[28px] -mt-6 px-6 pt-6 pb-10 flex flex-col shadow-[0_-8px_30px_rgba(15,23,42,0.08)]">
         <div className="max-w-md mx-auto w-full">
-          {/* Sign In / Sign Up Tabs */}
           <div className="grid grid-cols-2 border-b border-slate-200 mb-8">
             <button
               type="button"
@@ -110,7 +117,6 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Mobile Number */}
             <div>
               <label
                 htmlFor="auth-phone"
@@ -134,7 +140,6 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
               </div>
             </div>
 
-            {/* Password */}
             <div>
               <label
                 htmlFor="auth-password"
@@ -215,13 +220,13 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
                 type="submit"
                 className="w-full h-[50px] rounded-[12px] bg-[#3E7BFA] hover:bg-[#2F6CEE] active:scale-[0.99] text-white text-[17px] font-semibold transition-all shadow-[0_8px_20px_rgba(62,123,250,0.28)] cursor-pointer"
               >
-                {mode === 'signin' ? 'Login' : 'Register'}
+                {mode === 'signin' ? 'Login' : 'Register (+৳200 Bonus)'}
               </button>
             </div>
           </form>
 
           <p className="mt-6 text-center text-[12px] text-slate-400">
-            Demo account preview · Data is stored locally in your browser
+            New accounts automatically receive ৳200 registration bonus
           </p>
         </div>
       </div>

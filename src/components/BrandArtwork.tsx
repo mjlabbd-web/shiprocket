@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Camera, Cpu, ShieldCheck, Smartphone, Sparkles, Zap } from 'lucide-react';
 
 /**
@@ -118,7 +119,7 @@ export function PiggyBankArtwork() {
         <rect x="0" y="0" width="20" height="44" rx="3" fill="url(#dollarBill)" />
         <rect x="3" y="4" width="14" height="36" rx="2" stroke="#DCFCE7" strokeWidth="1.2" fill="none" />
         <circle cx="10" cy="22" r="5" fill="#15803D" fillOpacity="0.45" />
-        <text x="10" y="25.5" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="700">$</text>
+        <text x="10" y="25.5" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="700">৳</text>
       </g>
 
       {/* Upward green arrow */}
@@ -320,3 +321,77 @@ export function GalaxyPromoBanner({ onClick }: { onClick?: () => void }) {
     </button>
   );
 }
+
+const PROMO_SLIDES = [
+  {
+    src: '/src/assets/images/promo_banner_warehouse_1798143205320.jpg',
+    alt: 'Smart logistics warehouse operations banner',
+  },
+  {
+    src: '/src/assets/images/promo_banner_delivery_1798143205097.jpg',
+    alt: 'Express cargo delivery network banner',
+  },
+  {
+    src: '/src/assets/images/promo_banner_network_1798143204091.jpg',
+    alt: 'Global shipping and growth network banner',
+  },
+];
+
+/**
+ * Auto-sliding 3-banner carousel rotating every 3 seconds.
+ */
+export function PromoBannerSlider({ onClick }: { onClick?: () => void }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="relative w-full overflow-hidden rounded-[20px] shadow-[0_10px_28px_rgba(19,84,216,0.16)] bg-[#0A2D7C]">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label="Explore investment plans"
+        className="relative block w-full aspect-[16/7.5] sm:aspect-[16/6.2] cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#246BFD]"
+      >
+        <div
+          className="flex w-full h-full transition-transform duration-500 ease-out"
+          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+        >
+          {PROMO_SLIDES.map((slide) => (
+            <div key={slide.src} className="w-full h-full shrink-0 relative">
+              <img
+                src={slide.src}
+                alt={slide.alt}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
+          ))}
+        </div>
+      </button>
+
+      {/* Slide indicator dots */}
+      <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5">
+        {PROMO_SLIDES.map((slide, idx) => (
+          <button
+            key={slide.src}
+            type="button"
+            onClick={() => setActiveIndex(idx)}
+            aria-label={`Show banner ${idx + 1}`}
+            className={`h-2 rounded-full transition-all cursor-pointer ${
+              idx === activeIndex
+                ? 'w-5 bg-white shadow-sm'
+                : 'w-2 bg-white/55 hover:bg-white/80'
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+

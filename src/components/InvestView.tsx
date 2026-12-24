@@ -6,12 +6,19 @@ import type { InvestmentPlan } from '../types';
 
 interface InvestViewProps {
   balance: number;
+  plans?: InvestmentPlan[];
   onInvest: (plan: InvestmentPlan) => boolean;
   onGoRecharge: () => void;
   onViewActive: () => void;
 }
 
-export function InvestView({ balance, onInvest, onGoRecharge, onViewActive }: InvestViewProps) {
+export function InvestView({
+  balance,
+  plans = INVESTMENT_PLANS,
+  onInvest,
+  onGoRecharge,
+  onViewActive,
+}: InvestViewProps) {
   const [selectedPlan, setSelectedPlan] = useState<InvestmentPlan | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -27,7 +34,7 @@ export function InvestView({ balance, onInvest, onGoRecharge, onViewActive }: In
     } else {
       setFeedback({
         type: 'err',
-        text: `Insufficient balance for ${selectedPlan.name} ($${selectedPlan.price.toFixed(2)}). Please recharge first.`,
+        text: `Insufficient balance for ${selectedPlan.name} (৳${selectedPlan.price.toFixed(2)}). Please recharge first.`,
       });
     }
   };
@@ -74,7 +81,7 @@ export function InvestView({ balance, onInvest, onGoRecharge, onViewActive }: In
 
       {/* Plan cards matching screenshot */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
-        {INVESTMENT_PLANS.map((plan) => (
+        {plans.map((plan) => (
           <article
             key={plan.id}
             className="relative bg-white rounded-[20px] p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden flex flex-col justify-between"
@@ -94,7 +101,7 @@ export function InvestView({ balance, onInvest, onGoRecharge, onViewActive }: In
                   </h2>
                   <div className="mt-1 pt-1 border-t border-dashed border-slate-200 inline-block">
                     <span className="text-[19px] font-bold text-[#1D5AE0] tabular-nums">
-                      ${plan.price.toFixed(2)}
+                      ৳{plan.price.toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -105,13 +112,13 @@ export function InvestView({ balance, onInvest, onGoRecharge, onViewActive }: In
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-400 font-medium">Daily Income</span>
                   <span className="font-semibold text-slate-900 tabular-nums">
-                    ${plan.dailyIncome.toFixed(2)}
+                    ৳{plan.dailyIncome.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-400 font-medium">Total Revenue</span>
                   <span className="font-semibold text-slate-900 tabular-nums">
-                    ${plan.totalRevenue.toFixed(2)}
+                    ৳{plan.totalRevenue.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -167,19 +174,19 @@ export function InvestView({ balance, onInvest, onGoRecharge, onViewActive }: In
               <div className="flex justify-between">
                 <span className="text-slate-500">Plan Cost</span>
                 <span className="font-bold text-[#246BFD] tabular-nums">
-                  ${selectedPlan.price.toFixed(2)}
+                  ৳{selectedPlan.price.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Daily Income</span>
                 <span className="font-semibold text-slate-900 tabular-nums">
-                  ${selectedPlan.dailyIncome.toFixed(2)}
+                  ৳{selectedPlan.dailyIncome.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Your Balance</span>
                 <span className="font-semibold text-slate-900 tabular-nums">
-                  ${balance.toFixed(2)}
+                  ৳{balance.toFixed(2)}
                 </span>
               </div>
             </div>
@@ -187,7 +194,7 @@ export function InvestView({ balance, onInvest, onGoRecharge, onViewActive }: In
             {balance < selectedPlan.price ? (
               <div className="space-y-2.5">
                 <p className="text-[13px] text-rose-600 font-medium text-center">
-                  Insufficient balance. Recharge at least ${(selectedPlan.price - balance).toFixed(2)} more.
+                  Insufficient balance. Recharge at least ৳{(selectedPlan.price - balance).toFixed(2)} more.
                 </p>
                 <button
                   type="button"

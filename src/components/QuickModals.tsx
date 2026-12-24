@@ -4,8 +4,7 @@ import {
   Calendar,
   Check,
   Gift,
-  Headphones,
-  MessageCircle,
+  Lock,
   Send,
   X,
 } from 'lucide-react';
@@ -17,7 +16,6 @@ export type QuickModalType =
   | 'spin'
   | 'channel'
   | 'notifications'
-  | 'support'
   | null;
 
 interface QuickModalsProps {
@@ -27,10 +25,14 @@ interface QuickModalsProps {
   hasCheckedInToday: boolean;
   onCheckIn: (day: number, reward: number) => void;
   claimedTasks: string[];
+  hasApprovedDeposit: boolean;
+  totalReferrals: number;
   onClaimTask: (taskId: string, title: string, reward: number) => void;
   hasSpunToday: boolean;
   onSpinWin: (reward: number) => void;
   inviteCode: string;
+  telegramLink?: string;
+  siteNotice?: string;
 }
 
 export function QuickModals({
@@ -40,10 +42,14 @@ export function QuickModals({
   hasCheckedInToday,
   onCheckIn,
   claimedTasks,
+  hasApprovedDeposit,
+  totalReferrals,
   onClaimTask,
   hasSpunToday,
   onSpinWin,
   inviteCode,
+  telegramLink = 'https://t.me/',
+  siteNotice = 'Welcome to shiprocket! Registration bonus ৳200 added for new accounts.',
 }: QuickModalsProps) {
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
@@ -70,14 +76,14 @@ export function QuickModals({
       onSpinWin(prize.value);
       setSpinResult(
         prize.value > 0
-          ? `You won $${prize.value.toFixed(2)}! Added to demo balance.`
+          ? `You won ৳${prize.value.toFixed(2)}! Added to your balance.`
           : 'Better luck tomorrow!'
       );
     }, 3200);
   };
 
   const handleCopyInvite = async () => {
-    const url = `${typeof window !== 'undefined' ? window.location.origin : 'https://drax.app'}/?ref=${inviteCode}`;
+    const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/?ref=${inviteCode}`;
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -97,7 +103,7 @@ export function QuickModals({
       }}
     >
       <div className="w-full sm:max-w-md bg-white rounded-t-[28px] sm:rounded-[24px] p-6 shadow-2xl max-h-[88vh] overflow-y-auto">
-        {/* Check-in modal */}
+        {/* 9-Day Check-in modal */}
         {activeModal === 'checkin' && (
           <div>
             <div className="flex items-center justify-between mb-5">
@@ -107,7 +113,9 @@ export function QuickModals({
                 </span>
                 <div>
                   <h3 className="text-[17px] font-bold text-slate-900">Daily Check-in</h3>
-                  <p className="text-[12px] text-slate-400">7-day reward streak</p>
+                  <p className="text-[12px] text-slate-400">
+                    9-day streak · Missed day resets bonus
+                  </p>
                 </div>
               </div>
               <button
@@ -120,7 +128,7 @@ export function QuickModals({
               </button>
             </div>
 
-            <div className="grid grid-cols-4 gap-2.5 mb-5">
+            <div className="grid grid-cols-3 gap-2.5 mb-5">
               {CHECK_IN_REWARDS.map((item) => {
                 const done = checkedInDays.includes(item.day);
                 const isToday = !hasCheckedInToday && item.day === nextDay;
@@ -136,8 +144,8 @@ export function QuickModals({
                     }`}
                   >
                     <div className="text-[11px] font-medium opacity-80">Day {item.day}</div>
-                    <div className="mt-1 text-[14px] font-bold tabular-nums">
-                      {done ? <Check className="w-4 h-4 mx-auto" /> : `+$${item.reward}`}
+                    <div className="mt-1 text-[15px] font-bold tabular-nums">
+                      {done ? <Check className="w-4 h-4 mx-auto" /> : `+৳${item.reward}`}
                     </div>
                   </div>
                 );
@@ -146,27 +154,30 @@ export function QuickModals({
 
             <button
               type="button"
-              disabled={hasCheckedInToday || nextDay > 7}
+              disabled={hasCheckedInToday || nextDay > CHECK_IN_REWARDS.length}
               onClick={() => {
-                const target = CHECK_IN_REWARDS[Math.min(nextDay - 1, 6)];
+                const target = CHECK_IN_REWARDS[Math.min(nextDay - 1, CHECK_IN_REWARDS.length - 1)];
                 onCheckIn(target.day, target.reward);
               }}
               className="w-full h-12 rounded-[12px] bg-[#246BFD] hover:bg-[#1A58DB] disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold cursor-pointer disabled:cursor-not-allowed"
             >
               {hasCheckedInToday
                 ? 'Checked in for today'
-                : nextDay > 7
-                  ? '7-day streak completed'
-                  : `Claim Day ${nextDay} Reward (+$${CHECK_IN_REWARDS[nextDay - 1].reward.toFixed(2)})`}
+                : nextDay > CHECK_IN_REWARDS.length
+                  ? '9-day streak completed'
+                  : `Claim Day ${nextDay} Reward (+৳${CHECK_IN_REWARDS[nextDay - 1].reward})`}
             </button>
           </div>
         )}
 
-        {/* Daily Task modal */}
+        {/* Sequential 4 Daily Tasks modal */}
         {activeModal === 'tasks' && (
           <div>
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-[18px] font-bold text-slate-900">Daily Tasks</h3>
+              <div>
+                <h3 className="text-[18px] font-bold text-slate-900">Daily Tasks</h3>
+                <p className="text-[12px] text-slate-400">Complete tasks one by one</p>
+              </div>
               <button
                 type="button"
                 onClick={onClose}
@@ -178,28 +189,46 @@ export function QuickModals({
             </div>
 
             <div className="space-y-3 mb-4">
-              {DAILY_TASKS.map((task) => {
+              {DAILY_TASKS.map((task, idx) => {
                 const isClaimed = claimedTasks.includes(task.id);
+                const prevClaimed = idx === 0 || claimedTasks.includes(DAILY_TASKS[idx - 1].id);
+                const progress =
+                  task.type === 'deposit'
+                    ? hasApprovedDeposit
+                      ? 1
+                      : 0
+                    : Math.min(totalReferrals, task.target);
+                const isReady = prevClaimed && !isClaimed && progress >= task.target;
+
                 return (
                   <div
                     key={task.id}
-                    className="rounded-[14px] bg-[#F8FAFC] p-3.5 flex items-center justify-between gap-3"
+                    className={`rounded-[14px] p-3.5 flex items-center justify-between gap-3 ${
+                      !prevClaimed && !isClaimed ? 'bg-slate-50 opacity-75' : 'bg-[#F8FAFC]'
+                    }`}
                   >
                     <div className="min-w-0">
-                      <div className="text-[14px] font-semibold text-slate-900">{task.title}</div>
-                      <div className="text-[12px] text-slate-500">{task.subtitle}</div>
+                      <div className="text-[14px] font-semibold text-slate-900 flex items-center gap-1.5">
+                        {!prevClaimed && !isClaimed && <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
+                        <span className="truncate">{task.title}</span>
+                      </div>
+                      <div className="text-[12px] text-slate-500 mt-0.5">
+                        {task.subtitle} ({progress}/{task.target})
+                      </div>
                     </div>
                     <button
                       type="button"
-                      disabled={isClaimed}
+                      disabled={!isReady}
                       onClick={() => onClaimTask(task.id, task.title, task.reward)}
                       className={`px-3.5 py-2 rounded-[10px] text-[12.5px] font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                         isClaimed
                           ? 'bg-emerald-50 text-emerald-700 cursor-default'
-                          : 'bg-[#8B3DFF] hover:bg-[#7A2BE8] text-white'
+                          : isReady
+                            ? 'bg-[#8B3DFF] hover:bg-[#7A2BE8] text-white'
+                            : 'bg-slate-200 text-slate-500 cursor-not-allowed'
                       }`}
                     >
-                      {isClaimed ? 'Claimed' : `+$${task.reward.toFixed(2)}`}
+                      {isClaimed ? 'Claimed' : isReady ? `Claim ৳${task.reward}` : `৳${task.reward}`}
                     </button>
                   </div>
                 );
@@ -211,12 +240,12 @@ export function QuickModals({
               onClick={handleCopyInvite}
               className="w-full h-11 rounded-[12px] bg-[#F4F7FC] hover:bg-slate-200/70 text-[#246BFD] font-semibold text-[14px] cursor-pointer"
             >
-              {copiedInvite ? 'Invite link copied!' : `Copy referral code: ${inviteCode}`}
+              {copiedInvite ? 'Referral link copied!' : `Copy referral code: ${inviteCode}`}
             </button>
           </div>
         )}
 
-        {/* Spin Reward modal */}
+        {/* Spin Reward modal (unchanged logic, ৳ symbol) */}
         {activeModal === 'spin' && (
           <div className="text-center">
             <div className="flex items-center justify-between mb-4">
@@ -237,7 +266,6 @@ export function QuickModals({
             </div>
 
             <div className="relative w-56 h-56 mx-auto my-4">
-              {/* Top pointer */}
               <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[10px] border-r-[10px] border-t-[16px] border-l-transparent border-r-transparent border-t-[#0F172A]" />
 
               <svg
@@ -321,8 +349,11 @@ export function QuickModals({
             </div>
             <h3 className="text-[19px] font-bold text-slate-900">Official Channel</h3>
             <p className="mt-2 text-[14px] text-slate-500 leading-relaxed">
-              Stay updated with announcements, bonus events, and platform updates on the community Telegram channel.
+              Stay updated with announcements, bonus events, and platform updates on Telegram.
             </p>
+            <div className="mt-3 text-[12.5px] text-[#1391E3] font-medium break-all">
+              {telegramLink}
+            </div>
             <button
               type="button"
               onClick={onClose}
@@ -353,59 +384,15 @@ export function QuickModals({
 
             <div className="space-y-3">
               <div className="rounded-[14px] bg-[#F4F7FC] p-3.5">
-                <div className="text-[14px] font-semibold text-slate-900">Welcome to shiprocket</div>
-                <div className="text-[12.5px] text-slate-500 mt-1">
-                  Explore Dashboard, Deposit, Investment Plans, Team Commission, and Daily Rewards.
-                </div>
+                <div className="text-[14px] font-semibold text-slate-900">Announcement</div>
+                <div className="text-[12.5px] text-slate-500 mt-1">{siteNotice}</div>
               </div>
               <div className="rounded-[14px] bg-[#F4F7FC] p-3.5">
-                <div className="text-[14px] font-semibold text-slate-900">Daily Check-in Bonus</div>
+                <div className="text-[14px] font-semibold text-slate-900">Daily Check-in</div>
                 <div className="text-[12.5px] text-slate-500 mt-1">
-                  Open Check-in from Quick Services to collect your daily streak reward.
+                  Claim up to ৳20 on Day 9 by logging in every day without missing.
                 </div>
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* Support modal */}
-        {activeModal === 'support' && (
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Headphones className="w-5 h-5 text-[#246BFD]" />
-                <h3 className="text-[18px] font-bold text-slate-900">Customer Support</h3>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close"
-                className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              <div className="rounded-[14px] bg-[#EFF6FF] p-4 flex items-center gap-3">
-                <span className="w-10 h-10 rounded-[12px] bg-[#246BFD] text-white flex items-center justify-center shrink-0">
-                  <MessageCircle className="w-5 h-5" />
-                </span>
-                <div>
-                  <div className="text-[14px] font-semibold text-slate-900">24/7 Support Desk</div>
-                  <div className="text-[12.5px] text-slate-500">Average response under 5 minutes</div>
-                </div>
-              </div>
-              <div className="rounded-[14px] bg-[#F4F7FC] p-4 text-[13px] text-slate-600 leading-relaxed">
-                This application is a local UI preview matching your requested screens. All balances and transactions are saved strictly inside your browser storage.
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full h-11 rounded-[12px] bg-[#246BFD] hover:bg-[#1A58DB] text-white font-semibold cursor-pointer"
-              >
-                Close
-              </button>
             </div>
           </div>
         )}

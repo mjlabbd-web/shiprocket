@@ -59,3 +59,21 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes ticker-up {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.animate-ticker-up {
+  animation: ticker-up 14s linear infinite;
+}
+
+.ticker-container:hover .animate-ticker-up {
+  animation-play-state: paused;
+}
+

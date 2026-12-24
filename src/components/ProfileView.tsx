@@ -21,7 +21,7 @@ interface ProfileViewProps {
   activePlanTotal: number;
   activeCount: number;
   onNavigate: (page: AppPage) => void;
-  onOpenModal: (modal: 'checkin' | 'tasks' | 'spin' | 'support') => void;
+  onOpenModal: (modal: 'checkin' | 'tasks' | 'spin') => void;
   onSignOut: () => void;
 }
 
@@ -80,17 +80,17 @@ export function ProfileView({
     },
     {
       label: 'Team & Referrals',
-      sub: 'Level 1 (8%) · Level 2 (3%)',
+      sub: 'Level 1 (20%) · Level 2 (3%) · Level 3 (1%)',
       icon: Users,
       color: 'bg-[#8B3DFF]',
       action: () => onNavigate('team'),
     },
     {
       label: 'Customer Support',
-      sub: 'Help desk & FAQ',
+      sub: 'Live chat with support',
       icon: Headphones,
       color: 'bg-[#14B473]',
-      action: () => onOpenModal('support'),
+      action: () => onNavigate('support'),
     },
   ];
 
@@ -128,15 +128,15 @@ export function ProfileView({
 
         <div className="mt-7 grid grid-cols-3 gap-3 text-center">
           <div className="rounded-[16px] bg-white/12 py-3 px-2">
-            <div className="text-[17px] font-bold tabular-nums">${formatUsd(balance)}</div>
+            <div className="text-[17px] font-bold tabular-nums">৳{formatUsd(balance)}</div>
             <div className="text-[11.5px] text-white/80 mt-0.5">Balance</div>
           </div>
           <div className="rounded-[16px] bg-white/12 py-3 px-2">
-            <div className="text-[17px] font-bold tabular-nums">${formatUsd(activePlanTotal)}</div>
+            <div className="text-[17px] font-bold tabular-nums">৳{formatUsd(activePlanTotal)}</div>
             <div className="text-[11.5px] text-white/80 mt-0.5">Active Plan</div>
           </div>
           <div className="rounded-[16px] bg-white/12 py-3 px-2">
-            <div className="text-[17px] font-bold tabular-nums">${formatUsd(commissionBonus)}</div>
+            <div className="text-[17px] font-bold tabular-nums">৳{formatUsd(commissionBonus)}</div>
             <div className="text-[11.5px] text-white/80 mt-0.5">Commission</div>
           </div>
         </div>
@@ -227,15 +227,15 @@ export function ActiveProductsView({
                 </div>
                 <h2 className="text-[17px] font-bold text-slate-900">{inv.name}</h2>
                 <div className="text-[15px] font-semibold text-[#246BFD] tabular-nums mt-0.5">
-                  ${inv.price.toFixed(2)}
+                  ৳{inv.price.toFixed(2)}
                 </div>
                 <div className="mt-3 rounded-[12px] bg-[#F6F8FC] p-3.5 grid grid-cols-3 gap-2 text-center text-[13px]">
                   <div>
-                    <div className="font-bold text-slate-900 tabular-nums">${inv.dailyIncome.toFixed(2)}</div>
+                    <div className="font-bold text-slate-900 tabular-nums">৳{inv.dailyIncome.toFixed(2)}</div>
                     <div className="text-slate-400 text-[11.5px]">Daily Income</div>
                   </div>
                   <div>
-                    <div className="font-bold text-slate-900 tabular-nums">${inv.totalRevenue.toFixed(2)}</div>
+                    <div className="font-bold text-slate-900 tabular-nums">৳{inv.totalRevenue.toFixed(2)}</div>
                     <div className="text-slate-400 text-[11.5px]">Total Revenue</div>
                   </div>
                   <div>
@@ -305,7 +305,7 @@ export function HistoryView({ transactions, onBack }: HistoryViewProps) {
                         isCredit ? 'text-[#14B473]' : 'text-slate-800'
                       }`}
                     >
-                      {isCredit ? '+' : '-'}${Math.abs(tx.amount).toFixed(2)}
+                      {isCredit ? '+' : '-'}৳{Math.abs(tx.amount).toFixed(2)}
                     </div>
                     <div className="text-[11.5px] text-slate-400">{tx.status}</div>
                   </div>
