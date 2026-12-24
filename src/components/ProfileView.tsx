@@ -11,6 +11,7 @@ import {
   ReceiptText,
   Users,
 } from 'lucide-react';
+import { PlanTimerCard } from './PlanTimerCard';
 import type { ActiveInvestment, AppPage, TransactionRecord } from '../types';
 
 interface ProfileViewProps {
@@ -177,12 +178,14 @@ interface ActiveProductsViewProps {
   investments: ActiveInvestment[];
   onBack: () => void;
   onExplorePlans: () => void;
+  onSyncNow?: () => void;
 }
 
 export function ActiveProductsView({
   investments,
   onBack,
   onExplorePlans,
+  onSyncNow,
 }: ActiveProductsViewProps) {
   return (
     <div className="min-h-[calc(100vh-68px)] pb-28 md:pb-12 bg-[#F4F7FC]">
@@ -245,6 +248,7 @@ export function ActiveProductsView({
                     <div className="text-slate-400 text-[11.5px]">Cycle</div>
                   </div>
                 </div>
+                <PlanTimerCard investment={inv} onCycleComplete={onSyncNow} />
               </div>
             ))}
           </div>

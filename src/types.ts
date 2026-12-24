@@ -43,6 +43,8 @@ export interface ActiveInvestment {
   cycleDays: number;
   daysElapsed: number;
   startedAt: string;
+  startedAtMs?: number;
+  lastPayoutAtMs?: number;
 }
 
 export interface BankCard {

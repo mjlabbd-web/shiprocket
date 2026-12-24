@@ -1,23 +1,28 @@
 import { useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { DraxPlanLogo } from './BrandArtwork';
+import { PlanTimerCard } from './PlanTimerCard';
 import { INVESTMENT_PLANS } from '../data/plans';
-import type { InvestmentPlan } from '../types';
+import type { ActiveInvestment, InvestmentPlan } from '../types';
 
 interface InvestViewProps {
   balance: number;
   plans?: InvestmentPlan[];
+  activeInvestments?: ActiveInvestment[];
   onInvest: (plan: InvestmentPlan) => boolean;
   onGoRecharge: () => void;
   onViewActive: () => void;
+  onSyncNow?: () => void;
 }
 
 export function InvestView({
   balance,
   plans = INVESTMENT_PLANS,
+  activeInvestments = [],
   onInvest,
   onGoRecharge,
   onViewActive,
+  onSyncNow,
 }: InvestViewProps) {
   const [selectedPlan, setSelectedPlan] = useState<InvestmentPlan | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -140,6 +145,15 @@ export function InvestView({
             >
               Invest Now
             </button>
+
+            {(() => {
+              const activeInv =
+                activeInvestments.find((inv) => inv.planId === plan.id && inv.daysElapsed < inv.cycleDays) ||
+                activeInvestments.find((inv) => inv.planId === plan.id);
+              return activeInv ? (
+                <PlanTimerCard investment={activeInv} onCycleComplete={onSyncNow} />
+              ) : null;
+            })()}
           </article>
         ))}
       </div>

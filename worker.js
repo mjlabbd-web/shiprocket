@@ -232,9 +232,72 @@ function getSupabaseEnv(env) {
   };
 }
 
+const DAY_MS = 86_400_000;
+
+function processMaturePlanPayouts(store) {
+  const now = Date.now();
+  let changed = false;
+  const users = (store.users || []).map((u) => {
+    const investments = Array.isArray(u.activeInvestments) ? u.activeInvestments : [];
+    if (investments.length === 0) return u;
+    let userChanged = false;
+    let nextBalance = Number(u.balance || 0);
+    let nextTxs = Array.isArray(u.transactions) ? u.transactions : [];
+
+    const nextInvestments = investments.map((inv) => {
+      const cycleDays = Number(inv.cycleDays || 0);
+      const elapsed = Number(inv.daysElapsed || 0);
+      if (cycleDays <= 0 || elapsed >= cycleDays) return inv;
+
+      const anchorMs = Number(inv.lastPayoutAtMs || inv.startedAtMs || 0);
+      if (!anchorMs) {
+        userChanged = true;
+        return { ...inv, startedAtMs: now, lastPayoutAtMs: now };
+      }
+
+      const matureCycles = Math.floor((now - anchorMs) / DAY_MS);
+      const payableCycles = Math.min(matureCycles, cycleDays - elapsed);
+      if (payableCycles <= 0) return inv;
+
+      const payout = Number((payableCycles * Number(inv.dailyIncome || 0)).toFixed(2));
+      if (payout > 0) {
+        nextBalance = Number((nextBalance + payout).toFixed(2));
+        nextTxs = addTransaction(
+          { ...u, transactions: nextTxs },
+          {
+            type: 'bonus',
+            title: `Plan Income · ${inv.vip} ${inv.name} (${payableCycles}d)`,
+            amount: payout,
+            status: 'Completed',
+          }
+        );
+      }
+      userChanged = true;
+      return {
+        ...inv,
+        daysElapsed: elapsed + payableCycles,
+        lastPayoutAtMs: anchorMs + payableCycles * DAY_MS,
+      };
+    });
+
+    if (!userChanged) return u;
+    changed = true;
+    return {
+      ...u,
+      balance: nextBalance,
+      activeInvestments: nextInvestments,
+      transactions: nextTxs,
+    };
+  });
+
+  if (!changed) return { store, changed: false };
+  return { store: { ...store, users }, changed: true };
+}
+
 async function loadStore(env) {
   const cfg = getSupabaseEnv(env);
   const apiKey = cfg.serviceKey || cfg.anonKey;
+  let supabaseError = null;
   if (cfg.url && apiKey) {
     try {
       const res = await fetch(`${cfg.url}/rest/v1/${TABLE_NAME}?id=eq.${ROW_ID}&select=payload`, {
@@ -245,23 +308,24 @@ async function loadStore(env) {
         },
       });
       if (!res.ok) {
-        const text = await res.text();
-        return { store: memoryStore || createDefaultStore(), supabaseError: `Supabase read failed (${res.status}): check table "${TABLE_NAME}"` + (text ? '' : '') };
+        supabaseError = `Supabase read failed (${res.status}): check table "${TABLE_NAME}"`;
+      } else {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows[0]?.payload) {
+          memoryStore = normalizeStore(rows[0].payload);
+        }
       }
-      const rows = await res.json();
-      if (Array.isArray(rows) && rows[0]?.payload) {
-        const normalized = normalizeStore(rows[0].payload);
-        memoryStore = normalized;
-        return { store: normalized, supabaseError: null };
-      }
-      if (!memoryStore) memoryStore = createDefaultStore();
-      return { store: memoryStore, supabaseError: null };
     } catch {
-      return { store: memoryStore || createDefaultStore(), supabaseError: 'Supabase connection failed' };
+      supabaseError = 'Supabase connection failed';
     }
   }
   if (!memoryStore) memoryStore = createDefaultStore();
-  return { store: memoryStore, supabaseError: null };
+  const processed = processMaturePlanPayouts(memoryStore);
+  if (processed.changed) {
+    const saved = await saveStore(env, processed.store);
+    return { store: saved.store, supabaseError: saved.supabaseError || supabaseError };
+  }
+  return { store: memoryStore, supabaseError };
 }
 
 async function saveStore(env, store) {
@@ -652,6 +716,8 @@ export default {
                       cycleDays: plan.cycleDays,
                       daysElapsed: 0,
                       startedAt: formatTimestamp(),
+                      startedAtMs: Date.now(),
+                      lastPayoutAtMs: Date.now(),
                     },
                     ...u.activeInvestments,
                   ],

@@ -15,17 +15,20 @@ import {
   X,
 } from 'lucide-react';
 import { DraxPlanLogo } from './BrandArtwork';
+import { PlanTimerCard } from './PlanTimerCard';
 import { DEFAULT_BANNERS, INVESTMENT_PLANS } from '../data/plans';
-import type { AppPage, BannerSlide, InvestmentPlan } from '../types';
+import type { ActiveInvestment, AppPage, BannerSlide, InvestmentPlan } from '../types';
 
 interface DashboardViewProps {
   balance: number;
   activePlanTotal: number;
   banners?: BannerSlide[];
   plans?: InvestmentPlan[];
+  activeInvestments?: ActiveInvestment[];
   onInvest: (plan: InvestmentPlan) => boolean;
   onNavigate: (page: AppPage) => void;
   onOpenModal: (modal: 'checkin' | 'tasks' | 'spin' | 'channel' | 'notifications') => void;
+  onSyncNow?: () => void;
 }
 
 export function DashboardView({
@@ -33,9 +36,11 @@ export function DashboardView({
   activePlanTotal,
   banners = DEFAULT_BANNERS,
   plans = INVESTMENT_PLANS,
+  activeInvestments = [],
   onInvest,
   onNavigate,
   onOpenModal,
+  onSyncNow,
 }: DashboardViewProps) {
   const safeBanners = banners.length > 0 ? banners : DEFAULT_BANNERS;
   const [heroIndex, setHeroIndex] = useState(0);
@@ -387,6 +392,15 @@ export function DashboardView({
               >
                 Invest Now
               </button>
+
+              {(() => {
+                const activeInv =
+                  activeInvestments.find((inv) => inv.planId === plan.id && inv.daysElapsed < inv.cycleDays) ||
+                  activeInvestments.find((inv) => inv.planId === plan.id);
+                return activeInv ? (
+                  <PlanTimerCard investment={activeInv} onCycleComplete={onSyncNow} />
+                ) : null;
+              })()}
             </article>
           ))}
         </div>

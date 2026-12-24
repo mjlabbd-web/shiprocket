@@ -479,6 +479,7 @@ export default function App() {
             activePlanTotal={activePlanTotal}
             banners={banners}
             plans={plans}
+            activeInvestments={currentUser.activeInvestments}
             onInvest={(plan) => {
               if (plan.price > currentUser.balance) return false;
               void runUserAction('invest', { planId: plan.id });
@@ -486,6 +487,9 @@ export default function App() {
             }}
             onNavigate={navigate}
             onOpenModal={(modal) => setActiveModal(modal)}
+            onSyncNow={() => {
+              if (userToken) void refreshUserSync(userToken, false);
+            }}
           />
         )}
 
@@ -493,6 +497,7 @@ export default function App() {
           <InvestView
             balance={currentUser.balance}
             plans={plans}
+            activeInvestments={currentUser.activeInvestments}
             onInvest={(plan) => {
               if (plan.price > currentUser.balance) return false;
               void runUserAction('invest', { planId: plan.id });
@@ -500,6 +505,9 @@ export default function App() {
             }}
             onGoRecharge={() => navigate('recharge')}
             onViewActive={() => navigate('active-products')}
+            onSyncNow={() => {
+              if (userToken) void refreshUserSync(userToken, false);
+            }}
           />
         )}
 
@@ -580,6 +588,9 @@ export default function App() {
             investments={currentUser.activeInvestments}
             onBack={() => navigate('invest')}
             onExplorePlans={() => navigate('invest')}
+            onSyncNow={() => {
+              if (userToken) void refreshUserSync(userToken, false);
+            }}
           />
         )}
 

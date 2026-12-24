@@ -55,6 +55,7 @@ export function QuickModals({
   const [isSpinning, setIsSpinning] = useState(false);
   const [spinResult, setSpinResult] = useState<string | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [claimingCheckIn, setClaimingCheckIn] = useState(false);
 
   if (!activeModal) return null;
 
@@ -154,18 +155,23 @@ export function QuickModals({
 
             <button
               type="button"
-              disabled={hasCheckedInToday || nextDay > CHECK_IN_REWARDS.length}
+              disabled={hasCheckedInToday || claimingCheckIn || nextDay > CHECK_IN_REWARDS.length}
               onClick={() => {
+                if (hasCheckedInToday || claimingCheckIn) return;
+                setClaimingCheckIn(true);
                 const target = CHECK_IN_REWARDS[Math.min(nextDay - 1, CHECK_IN_REWARDS.length - 1)];
                 onCheckIn(target.day, target.reward);
+                setTimeout(() => setClaimingCheckIn(false), 1200);
               }}
               className="w-full h-12 rounded-[12px] bg-[#246BFD] hover:bg-[#1A58DB] disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold cursor-pointer disabled:cursor-not-allowed"
             >
               {hasCheckedInToday
-                ? 'Checked in for today'
+                ? 'Already claimed today · Come back tomorrow'
                 : nextDay > CHECK_IN_REWARDS.length
                   ? '9-day streak completed'
-                  : `Claim Day ${nextDay} Reward (+৳${CHECK_IN_REWARDS[nextDay - 1].reward})`}
+                  : claimingCheckIn
+                    ? 'Claiming...'
+                    : `Claim Day ${nextDay} Reward (+৳${CHECK_IN_REWARDS[nextDay - 1].reward})`}
             </button>
           </div>
         )}
