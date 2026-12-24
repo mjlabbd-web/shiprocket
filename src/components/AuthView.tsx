@@ -2,18 +2,19 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 
 interface AuthViewProps {
-  onLogin: (phone: string, inviteCode?: string) => void;
+  onAuth: (mode: 'signin' | 'signup', phone: string, password: string, inviteCode?: string) => Promise<void>;
   onBack?: () => void;
 }
 
-export function AuthView({ onLogin, onBack }: AuthViewProps) {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+export function AuthView({ onAuth, onBack }: AuthViewProps) {
+  const [mode, setMode] = useState<'signin' | 'signup'>('signup');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -25,7 +26,7 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
     }
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const cleaned = phone.replace(/\D/g, '');
     if (cleaned.length < 7) {
@@ -41,7 +42,14 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
       return;
     }
     setError(null);
-    onLogin(`+880 ${cleaned}`, inviteCode.trim().toUpperCase() || undefined);
+    setSubmitting(true);
+    try {
+      await onAuth(mode, cleaned, password, inviteCode.trim().toUpperCase() || undefined);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to continue. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -76,7 +84,7 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
             Hello !
           </h1>
           <p className="mt-1.5 text-[18px] font-medium text-white/95">
-            Welcome
+            {mode === 'signup' ? 'Create your account' : 'Welcome back'}
           </p>
         </div>
       </div>
@@ -116,7 +124,7 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
             <div>
               <label
                 htmlFor="auth-phone"
@@ -218,9 +226,14 @@ export function AuthView({ onLogin, onBack }: AuthViewProps) {
             <div className="pt-4">
               <button
                 type="submit"
-                className="w-full h-[50px] rounded-[12px] bg-[#3E7BFA] hover:bg-[#2F6CEE] active:scale-[0.99] text-white text-[17px] font-semibold transition-all shadow-[0_8px_20px_rgba(62,123,250,0.28)] cursor-pointer"
+                disabled={submitting}
+                className="w-full h-[50px] rounded-[12px] bg-[#3E7BFA] hover:bg-[#2F6CEE] disabled:opacity-60 active:scale-[0.99] text-white text-[17px] font-semibold transition-all shadow-[0_8px_20px_rgba(62,123,250,0.28)] cursor-pointer"
               >
-                {mode === 'signin' ? 'Login' : 'Register (+৳200 Bonus)'}
+                {submitting
+                  ? 'Please wait...'
+                  : mode === 'signin'
+                    ? 'Login'
+                    : 'Register (+৳200 Bonus)'}
               </button>
             </div>
           </form>

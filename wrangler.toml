@@ -1,0 +1,18 @@
+name = "shiprocket-dashboard"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# Add your variables/secrets in Cloudflare Dashboard:
+# Workers & Pages -> Your Worker -> Settings -> Variables and Secrets:
+#   - SUPABASE_URL               (Variable or Secret)
+#   - SUPABASE_ANON_KEY          (Variable or Secret)
+#   - SUPABASE_SERVICE_ROLE_KEY  (Secret - never exposed to browser)
+#   - ADMIN_PASSWORD             (Secret - protects /admin)
+#
+# Deploy command:
+#   npm run build && npx wrangler deploy

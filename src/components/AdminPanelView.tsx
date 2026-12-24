@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowDownCircle,
   ArrowUpCircle,
@@ -8,6 +8,7 @@ import {
   Image,
   Layers,
   LayoutDashboard,
+  LogOut,
   MessageCircle,
   Minus,
   Plus,
@@ -23,7 +24,6 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { isSupabaseConfigured } from '../lib/supabaseSync';
 import type {
   AdminSettings,
   BannerSlide,
@@ -55,6 +55,8 @@ interface AdminPanelViewProps {
   banners: BannerSlide[];
   chatMessages: ChatMessage[];
   settings: AdminSettings;
+  supabaseConnected?: boolean;
+  supabaseError?: string | null;
   onApproveDeposit: (id: string) => void;
   onRejectDeposit: (id: string) => void;
   onApproveWithdraw: (id: string) => void;
@@ -67,6 +69,7 @@ interface AdminPanelViewProps {
   onSaveBanners: (banners: BannerSlide[]) => void;
   onSaveSettings: (settings: AdminSettings) => void;
   onOpenUserSite: () => void;
+  onLogout: () => void;
 }
 
 export function AdminPanelView({
@@ -78,6 +81,8 @@ export function AdminPanelView({
   banners,
   chatMessages,
   settings,
+  supabaseConnected = false,
+  supabaseError = null,
   onApproveDeposit,
   onRejectDeposit,
   onApproveWithdraw,
@@ -90,9 +95,11 @@ export function AdminPanelView({
   onSaveBanners,
   onSaveSettings,
   onOpenUserSite,
+  onLogout,
 }: AdminPanelViewProps) {
   const [tab, setTab] = useState<AdminTab>('overview');
   const [search, setSearch] = useState('');
+  const [chatSearch, setChatSearch] = useState('');
   const [balanceModal, setBalanceModal] = useState<{
     user: UserState;
     mode: 'add' | 'cut';
@@ -106,6 +113,16 @@ export function AdminPanelView({
   const [selectedChatUserId, setSelectedChatUserId] = useState<string>(users[0]?.userId || '');
   const [replyText, setReplyText] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+
+  const prevMethodsRef = JSON.stringify(depositMethods);
+  const prevPlansRef = JSON.stringify(plans);
+  const prevBannersRef = JSON.stringify(banners);
+  const prevSettingsRef = JSON.stringify(settings);
+
+  useEffect(() => { setDraftMethods(depositMethods); }, [prevMethodsRef]);
+  useEffect(() => { setDraftPlans(plans); }, [prevPlansRef]);
+  useEffect(() => { setDraftBanners(banners); }, [prevBannersRef]);
+  useEffect(() => { setDraftSettings(settings); }, [prevSettingsRef]);
 
   const handleBannerUpload = (idx: number, file?: File) => {
     if (!file) return;
@@ -200,7 +217,7 @@ export function AdminPanelView({
           <div className="min-w-0">
             <div className="text-[16px] font-extrabold text-[#0A2D7C] truncate">Admin Panel</div>
             <div className="text-[11px] text-slate-400">
-              {isSupabaseConfigured ? 'Supabase Live' : 'Realtime Local Sync'}
+              {supabaseConnected ? 'Supabase Live' : 'Realtime Server Sync'}
             </div>
           </div>
         </div>
@@ -240,19 +257,29 @@ export function AdminPanelView({
           })}
         </nav>
 
-        <button
-          type="button"
-          onClick={onOpenUserSite}
-          className="mt-4 w-full h-11 rounded-[12px] bg-[#246BFD] hover:bg-[#1A58DB] text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <ExternalLink className="w-4 h-4" />
-          <span>Open User Panel</span>
-        </button>
+        <div className="mt-4 space-y-2">
+          <button
+            type="button"
+            onClick={onOpenUserSite}
+            className="w-full h-11 rounded-[12px] bg-[#246BFD] hover:bg-[#1A58DB] text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <ExternalLink className="w-4 h-4" />
+            <span>Open User Panel</span>
+          </button>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="w-full h-10 rounded-[12px] bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Lock Admin</span>
+          </button>
+        </div>
       </aside>
 
       {/* Mobile Header + Horizontal Tabs */}
       <div className="lg:hidden sticky top-0 z-30 bg-white border-b border-slate-200/80">
-        <div className="px-4 h-14 flex items-center justify-between gap-3">
+        <div className="px-4 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-8 h-8 rounded-[10px] bg-[#246BFD] text-white flex items-center justify-center shrink-0">
               <ShieldCheck className="w-4 h-4" />
@@ -261,14 +288,24 @@ export function AdminPanelView({
               Admin Panel
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onOpenUserSite}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#EFF6FF] text-[#246BFD] text-[12.5px] font-semibold whitespace-nowrap cursor-pointer"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>User Site</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenUserSite}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] bg-[#EFF6FF] text-[#246BFD] text-[12px] font-semibold whitespace-nowrap cursor-pointer"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Site</span>
+            </button>
+            <button
+              type="button"
+              onClick={onLogout}
+              aria-label="Lock Admin"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] bg-slate-100 text-slate-600 hover:text-rose-600 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
         </div>
         <div className="flex items-center gap-1.5 px-4 pb-2.5 overflow-x-auto no-scrollbar">
           {navItems.map((item) => (
@@ -304,6 +341,11 @@ export function AdminPanelView({
               <p className="text-[13.5px] text-slate-500 mt-0.5">
                 Easy A-to-Z control for deposits, withdrawals, users, numbers, and plans.
               </p>
+              {supabaseError && (
+                <div className="mt-3 rounded-[12px] bg-amber-50 border border-amber-200 px-4 py-2.5 text-[12.5px] text-amber-800">
+                  {supabaseError}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
@@ -629,62 +671,162 @@ export function AdminPanelView({
 
         {/* Customer Service Live Chat Tab */}
         {tab === 'support' && (() => {
-          const userIdsWithChats = Array.from(
+          const allUserIds = Array.from(
             new Set([
               ...chatMessages.map((m) => m.userId),
               ...users.map((u) => u.userId),
             ])
           );
-          const activeChatId = selectedChatUserId || userIdsWithChats[0] || '';
+
+          const sortedThreads = allUserIds
+            .map((uid) => {
+              const u = users.find((item) => item.userId === uid);
+              const userMsgs = chatMessages.filter((m) => m.userId === uid);
+              const lastMsg = userMsgs[userMsgs.length - 1];
+              const lastUserMsgCount = userMsgs.filter((m) => m.sender === 'user').length;
+              return {
+                uid,
+                user: u,
+                phone: u?.phone || lastMsg?.userPhone || `ID ${uid}`,
+                msgCount: userMsgs.length,
+                lastUserMsgCount,
+                lastMsg,
+                lastIndex: chatMessages.reduce((acc, m, i) => (m.userId === uid ? i : acc), -1),
+              };
+            })
+            .filter((t) => {
+              const q = chatSearch.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                t.phone.toLowerCase().includes(q) ||
+                t.uid.toLowerCase().includes(q) ||
+                (t.user?.bankCard?.accountNumber || '').toLowerCase().includes(q)
+              );
+            })
+            .sort((a, b) => b.lastIndex - a.lastIndex);
+
+          const activeChatId =
+            selectedChatUserId && allUserIds.includes(selectedChatUserId)
+              ? selectedChatUserId
+              : sortedThreads[0]?.uid || allUserIds[0] || '';
           const threadMessages = chatMessages.filter((m) => m.userId === activeChatId);
           const activeChatUser = users.find((u) => u.userId === activeChatId);
 
           return (
             <div className="space-y-4">
-              <h1 className="text-[22px] font-extrabold text-slate-900">
-                Customer Service Messages
-              </h1>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h1 className="text-[22px] font-extrabold text-slate-900">
+                    Customer Service Messages
+                  </h1>
+                  <p className="text-[13px] text-slate-500">
+                    Select any user account number to reply or click the visit icon to open their ID.
+                  </p>
+                </div>
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={chatSearch}
+                    onChange={(e) => setChatSearch(e.target.value)}
+                    placeholder="Search account or ID..."
+                    className="w-full h-10 rounded-[12px] bg-white pl-10 pr-3.5 text-[13.5px] shadow-card-soft outline-none focus:ring-2 focus:ring-[#246BFD]/30"
+                  />
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                <div className="md:col-span-4 bg-white rounded-[20px] p-3 shadow-card-soft space-y-1.5 max-h-[520px] overflow-y-auto">
-                  {userIdsWithChats.map((uid) => {
-                    const u = users.find((item) => item.userId === uid);
-                    const userMsgs = chatMessages.filter((m) => m.userId === uid);
-                    const lastMsg = userMsgs[userMsgs.length - 1];
-                    const selected = activeChatId === uid;
-                    return (
-                      <button
-                        key={uid}
-                        type="button"
-                        onClick={() => setSelectedChatUserId(uid)}
-                        className={`w-full text-left rounded-[14px] p-3 transition-colors cursor-pointer ${
-                          selected ? 'bg-[#EFF6FF] text-[#246BFD]' : 'hover:bg-slate-50 text-slate-800'
-                        }`}
-                      >
-                        <div className="text-[13.5px] font-bold truncate">
-                          {u?.phone || lastMsg?.userPhone || `ID ${uid}`}
+                <div className="md:col-span-4 bg-white rounded-[20px] p-3 shadow-card-soft space-y-1.5 max-h-[560px] overflow-y-auto">
+                  {sortedThreads.length === 0 ? (
+                    <div className="p-6 text-center text-[13px] text-slate-400">
+                      No users found.
+                    </div>
+                  ) : (
+                    sortedThreads.map((thread) => {
+                      const selected = activeChatId === thread.uid;
+                      return (
+                        <div
+                          key={thread.uid}
+                          className={`flex items-center gap-2 rounded-[14px] p-2.5 transition-colors ${
+                            selected ? 'bg-[#EFF6FF] ring-1 ring-[#246BFD]/25' : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelectedChatUserId(thread.uid)}
+                            className="flex-1 min-w-0 text-left cursor-pointer"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={`text-[13.5px] font-bold truncate ${selected ? 'text-[#246BFD]' : 'text-slate-900'}`}>
+                                {thread.phone}
+                              </span>
+                              {thread.lastUserMsgCount > 0 && (
+                                <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#246BFD] text-white tabular-nums shrink-0">
+                                  {thread.lastUserMsgCount}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] font-semibold text-slate-500 mt-0.5 tabular-nums">
+                              ID: {thread.uid}
+                            </div>
+                            <div className="text-[11.5px] text-slate-400 truncate mt-0.5">
+                              {thread.lastMsg ? thread.lastMsg.text : 'No messages yet'}
+                            </div>
+                          </button>
+
+                          {thread.user && (
+                            <button
+                              type="button"
+                              onClick={() => onVisitUser(thread.uid)}
+                              title={`Visit ${thread.phone} (ID: ${thread.uid})`}
+                              aria-label={`Visit user ${thread.uid}`}
+                              className="w-9 h-9 rounded-[10px] bg-white hover:bg-[#246BFD] text-[#246BFD] hover:text-white border border-slate-200/80 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                            >
+                              <ExternalLink className="w-4 h-4" />
+                            </button>
+                          )}
                         </div>
-                        <div className="text-[11.5px] text-slate-400 truncate mt-0.5">
-                          {lastMsg ? lastMsg.text : 'No messages yet'}
-                        </div>
-                      </button>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
 
-                <div className="md:col-span-8 bg-white rounded-[20px] shadow-card-soft flex flex-col h-[520px] overflow-hidden">
-                  <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                    <div>
-                      <div className="text-[14.5px] font-bold text-slate-900">
-                        {activeChatUser?.phone || 'Select a user'}
+                <div className="md:col-span-8 bg-white rounded-[20px] shadow-card-soft flex flex-col h-[560px] overflow-hidden">
+                  <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-bold text-slate-900 truncate">
+                        {activeChatUser?.phone || (activeChatId ? `ID ${activeChatId}` : 'Select a user')}
                       </div>
-                      <div className="text-[11.5px] text-slate-400">
-                        ID: {activeChatId}
+                      <div className="text-[11.5px] text-slate-500 flex items-center gap-2 flex-wrap tabular-nums mt-0.5">
+                        {activeChatId && <span>ID: {activeChatId}</span>}
+                        {activeChatUser && <span>· Balance: ৳{activeChatUser.balance.toFixed(2)}</span>}
+                        {activeChatUser?.bankCard && (
+                          <span>
+                            · {activeChatUser.bankCard.method}: {activeChatUser.bankCard.accountNumber}
+                          </span>
+                        )}
                       </div>
                     </div>
+
+                    {activeChatUser && (
+                      <button
+                        type="button"
+                        onClick={() => onVisitUser(activeChatUser.userId)}
+                        title="Visit user account"
+                        className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] text-white text-[12.5px] font-semibold whitespace-nowrap cursor-pointer shrink-0"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Visit User ID</span>
+                      </button>
+                    )}
                   </div>
 
                   <div className="flex-1 p-4 space-y-3 overflow-y-auto bg-[#F8FAFC]">
-                    {threadMessages.length === 0 ? (
+                    {!activeChatId ? (
+                      <div className="h-full flex items-center justify-center text-[13.5px] text-slate-400">
+                        Select a user account to view messages.
+                      </div>
+                    ) : threadMessages.length === 0 ? (
                       <div className="h-full flex items-center justify-center text-[13.5px] text-slate-400">
                         No messages from this user yet.
                       </div>
@@ -706,7 +848,7 @@ export function AdminPanelView({
                               {msg.text}
                             </div>
                             <span className="mt-1 text-[10.5px] text-slate-400 px-1">
-                              {isAdmin ? 'Admin' : 'User'} · {msg.createdAt}
+                              {isAdmin ? 'Admin' : activeChatUser?.phone || msg.userPhone} · {msg.createdAt}
                             </span>
                           </div>
                         );
