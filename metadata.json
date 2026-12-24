@@ -1,0 +1,6 @@
+{
+  "name": "drax — Shiprocket Dashboard",
+  "description": "Mobile-first investment dashboard featuring balance overview, recharge, investment plans, team commissions, daily rewards, and account sign in.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

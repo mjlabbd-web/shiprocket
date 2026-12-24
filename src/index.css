@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #f4f7fc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    font-family: inherit;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.shadow-nav-dock {
+  box-shadow: 0 -4px 24px rgba(15, 23, 42, 0.06);
+}
+
+.shadow-card-soft {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+}
+
+.shadow-quick-tile {
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.shadow-btn-blue {
+  box-shadow: 0 8px 20px rgba(33, 96, 232, 0.34);
+}
+
+.shadow-btn-green {
+  box-shadow: 0 8px 20px rgba(20, 180, 115, 0.3);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
