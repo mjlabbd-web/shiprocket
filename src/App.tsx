@@ -11,6 +11,7 @@ import { QuickModals, type QuickModalType } from './components/QuickModals';
 import { RechargeView } from './components/RechargeView';
 import { SupportChatView } from './components/SupportChatView';
 import { TeamView } from './components/TeamView';
+import { WelcomePopup } from './components/WelcomePopup';
 import { WithdrawView } from './components/WithdrawView';
 import {
   DEFAULT_ADMIN_SETTINGS,
@@ -137,6 +138,7 @@ export default function App() {
   const [visitingFromAdmin, setVisitingFromAdmin] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<AppPage>('dashboard');
   const [activeModal, setActiveModal] = useState<QuickModalType>(null);
+  const [showWelcomePopup, setShowWelcomePopup] = useState<boolean>(true);
 
   const channelRef = useRef<BroadcastChannel | null>(null);
   const userUpdatedAtRef = useRef(0);
@@ -289,6 +291,9 @@ export default function App() {
 
   const navigate = (page: AppPage) => {
     setCurrentPage(page);
+    if (page === 'dashboard') {
+      setShowWelcomePopup(true);
+    }
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -309,6 +314,7 @@ export default function App() {
     applyUserSync(res);
     setVisitingFromAdmin(false);
     setCurrentPage('dashboard');
+    setShowWelcomePopup(true);
     broadcastPing();
   };
 
@@ -460,7 +466,7 @@ export default function App() {
       {visitingFromAdmin && (
         <div className="sticky top-0 z-50 bg-[#0A2D7C] text-white px-4 py-2 flex items-center justify-between gap-2 text-[12.5px]">
           <span className="truncate font-medium">
-            Viewing account: <strong>{currentUser.phone}</strong> (ID: {currentUser.userId})
+            দেখছেন অ্যাকাউন্ট: <strong className="tabular-nums">{currentUser.phone}</strong> (ID: <span className="tabular-nums">{currentUser.userId}</span>)
           </span>
           <button
             type="button"
@@ -471,7 +477,7 @@ export default function App() {
             className="inline-flex items-center gap-1 px-3 py-1 rounded-[8px] bg-white text-[#0A2D7C] font-bold whitespace-nowrap cursor-pointer shrink-0"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Back to Admin</span>
+            <span>অ্যাডমিনে ফিরুন</span>
           </button>
         </div>
       )}
@@ -524,7 +530,7 @@ export default function App() {
             depositRequests={publicDeposits}
             minDeposit={settings.minDeposit}
             onBack={() => navigate('dashboard')}
-            onHistory={() => navigate('history')}
+            onHistory={() => navigate('deposit-history')}
             onDeposit={(amount, method, trxId, senderNumber) => {
               void runUserAction('deposit', { amount, method, trxId, senderNumber });
             }}
@@ -540,7 +546,7 @@ export default function App() {
             minWithdraw={settings.minWithdraw}
             onBack={() => navigate('dashboard')}
             onGoDeposit={() => navigate('recharge')}
-            onHistory={() => navigate('history')}
+            onHistory={() => navigate('withdraw-history')}
             onSaveBankCard={(bankCard: BankCard) => {
               void runUserAction('saveBankCard', { ...bankCard });
             }}
@@ -600,10 +606,23 @@ export default function App() {
           />
         )}
 
-        {currentPage === 'history' && (
+        {(currentPage === 'history' ||
+          currentPage === 'deposit-history' ||
+          currentPage === 'withdraw-history' ||
+          currentPage === 'bonus-history') && (
           <HistoryView
+            mode={
+              currentPage === 'deposit-history'
+                ? 'deposit'
+                : currentPage === 'withdraw-history'
+                  ? 'withdraw'
+                  : currentPage === 'bonus-history'
+                    ? 'bonus'
+                    : 'all'
+            }
             transactions={currentUser.transactions}
-            onBack={() => navigate('dashboard')}
+            onBack={() => navigate('profile')}
+            onNavigate={navigate}
           />
         )}
 
@@ -641,6 +660,12 @@ export default function App() {
         inviteCode={currentUser.inviteCode}
         telegramLink={settings.telegramLink}
         siteNotice={settings.siteNotice}
+      />
+
+      <WelcomePopup
+        open={showWelcomePopup && !visitingFromAdmin}
+        telegramLink={settings.telegramLink}
+        onClose={() => setShowWelcomePopup(false)}
       />
     </div>
   );

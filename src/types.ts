@@ -8,6 +8,9 @@ export type AppPage =
   | 'auth'
   | 'active-products'
   | 'history'
+  | 'deposit-history'
+  | 'withdraw-history'
+  | 'bonus-history'
   | 'support';
 
 export type TransactionType = 'deposit' | 'withdraw' | 'invest' | 'checkin' | 'spin' | 'task' | 'bonus' | 'commission';

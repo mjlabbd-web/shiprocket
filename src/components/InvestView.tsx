@@ -32,31 +32,30 @@ export function InvestView({
     if (ok) {
       setFeedback({
         type: 'ok',
-        text: `Successfully activated ${selectedPlan.vip} · ${selectedPlan.name}.`,
+        text: `${selectedPlan.vip} · ${selectedPlan.name} সফলভাবে চালু হয়েছে।`,
       });
       setSelectedPlan(null);
     } else {
       setFeedback({
         type: 'err',
-        text: `Insufficient balance for ${selectedPlan.name} (৳${selectedPlan.price.toFixed(2)}). Please recharge first.`,
+        text: `${selectedPlan.name} (৳${selectedPlan.price.toFixed(2)}) চালু করতে পর্যাপ্ত ব্যালেন্স নেই। আগে ডিপোজিট করুন।`,
       });
     }
   };
 
   return (
     <div className="pb-28 md:pb-12 pt-5 md:pt-2 px-4 md:px-0">
-      {/* Header row with blue vertical bar exactly matching screenshot */}
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2.5">
           <span className="w-[4px] h-5 rounded-full bg-[#246BFD]" />
-          <h1 className="text-[19px] font-semibold text-[#1E60D5]">Investment Plans</h1>
+          <h1 className="text-[19px] font-bold text-[#1E60D5]">ইনভেস্টমেন্ট প্ল্যান</h1>
         </div>
         <button
           type="button"
           onClick={onViewActive}
           className="text-[13px] font-semibold text-[#246BFD] hover:text-[#1A58DB] transition-colors cursor-pointer whitespace-nowrap"
         >
-          Active Plans
+          চালু প্ল্যানসমূহ
         </button>
       </div>
 
@@ -118,21 +117,21 @@ export function InvestView({
               {/* Metrics inner box */}
               <div className="mt-4 rounded-[12px] bg-[#F6F8FC] px-4 py-3.5 space-y-2.5 text-[14px]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400 font-medium">Daily Income</span>
+                  <span className="text-slate-400 font-medium">দৈনিক আয়</span>
                   <span className="font-semibold text-slate-900 tabular-nums">
                     ৳{plan.dailyIncome.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400 font-medium">Total Revenue</span>
+                  <span className="text-slate-400 font-medium">মোট আয়</span>
                   <span className="font-semibold text-slate-900 tabular-nums">
                     ৳{plan.totalRevenue.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-400 font-medium">Cycle</span>
+                  <span className="text-slate-400 font-medium">মেয়াদ</span>
                   <span className="font-semibold text-slate-900 tabular-nums">
-                    {plan.cycleDays} Days
+                    {plan.cycleDays} দিন
                   </span>
                 </div>
               </div>
@@ -146,7 +145,7 @@ export function InvestView({
               }}
               className="mt-4 w-full h-[46px] rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] active:scale-[0.99] text-white text-[15px] font-semibold transition-all shadow-[0_6px_16px_rgba(36,107,253,0.25)] cursor-pointer"
             >
-              Invest Now
+              ইনভেস্ট করুন
             </button>
 
             {(() => {
@@ -171,12 +170,12 @@ export function InvestView({
           <div className="w-full max-w-sm bg-white rounded-[24px] p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-[18px] font-bold text-slate-900">
-                Confirm Plan · {selectedPlan.vip}
+                প্ল্যান নিশ্চিত করুন · {selectedPlan.vip}
               </h3>
               <button
                 type="button"
                 onClick={() => setSelectedPlan(null)}
-                aria-label="Close modal"
+                aria-label="বন্ধ করুন"
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -185,23 +184,23 @@ export function InvestView({
 
             <div className="rounded-[14px] bg-[#F6F8FC] p-4 space-y-2.5 text-[14px] mb-4">
               <div className="flex justify-between">
-                <span className="text-slate-500">Plan Name</span>
+                <span className="text-slate-500">প্ল্যানের নাম</span>
                 <span className="font-semibold text-slate-900">{selectedPlan.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Plan Cost</span>
+                <span className="text-slate-500">প্ল্যান মূল্য</span>
                 <span className="font-bold text-[#246BFD] tabular-nums">
                   ৳{selectedPlan.price.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Daily Income</span>
+                <span className="text-slate-500">দৈনিক আয়</span>
                 <span className="font-semibold text-slate-900 tabular-nums">
                   ৳{selectedPlan.dailyIncome.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Your Balance</span>
+                <span className="text-slate-500">আপনার ব্যালেন্স</span>
                 <span className="font-semibold text-slate-900 tabular-nums">
                   ৳{balance.toFixed(2)}
                 </span>
@@ -211,7 +210,7 @@ export function InvestView({
             {balance < selectedPlan.price ? (
               <div className="space-y-2.5">
                 <p className="text-[13px] text-rose-600 font-medium text-center">
-                  Insufficient balance. Recharge at least ৳{(selectedPlan.price - balance).toFixed(2)} more.
+                  পর্যাপ্ত ব্যালেন্স নেই। আরও অন্তত <span className="tabular-nums">৳{(selectedPlan.price - balance).toFixed(2)}</span> ডিপোজিট করুন।
                 </p>
                 <button
                   type="button"
@@ -221,7 +220,7 @@ export function InvestView({
                   }}
                   className="w-full h-11 rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] text-white font-semibold cursor-pointer"
                 >
-                  Go to Recharge
+                  ডিপোজিটে যান
                 </button>
               </div>
             ) : (
@@ -231,14 +230,14 @@ export function InvestView({
                   onClick={() => setSelectedPlan(null)}
                   className="h-11 rounded-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
                 >
-                  Cancel
+                  বাতিল
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmInvest}
                   className="h-11 rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] text-white font-semibold cursor-pointer"
                 >
-                  Confirm
+                  নিশ্চিত করুন
                 </button>
               </div>
             )}

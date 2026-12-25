@@ -10,6 +10,16 @@ import {
 import { DEFAULT_DEPOSIT_METHODS, RECHARGE_AMOUNTS } from '../data/plans';
 import type { DepositMethodConfig, DepositRequest } from '../types';
 
+export const BKASH_LOGO_SRC = '/assets/aistudio/299572c85fd28ca7b86ccb6e62c19c56_22aa8331.jpg';
+export const NAGAD_LOGO_SRC = '/assets/aistudio/c43e6d712c93e777c116df19a926085b_160e1948.jpg';
+
+export function getWalletLogo(methodName: string): string | null {
+  const n = methodName.toLowerCase();
+  if (n.includes('bkash')) return BKASH_LOGO_SRC;
+  if (n.includes('nagad')) return NAGAD_LOGO_SRC;
+  return null;
+}
+
 interface RechargeViewProps {
   balance: number;
   depositMethods?: DepositMethodConfig[];
@@ -24,6 +34,12 @@ const maskPhone = (phone: string) => {
   const digits = phone.replace(/\s+/g, '');
   if (digits.length < 7) return phone;
   return `${digits.slice(0, 6)}****${digits.slice(-3)}`;
+};
+
+const getStatusLabel = (status: string) => {
+  if (status === 'Approved') return 'অ্যাপ্রুভড';
+  if (status === 'Rejected') return 'রিজেক্টেড';
+  return 'পেন্ডিং';
 };
 
 export function RechargeView({
@@ -42,18 +58,24 @@ export function RechargeView({
   const [selectedMethodId, setSelectedMethodId] = useState<string>(fallbackMethods[0].id);
   const [step, setStep] = useState<'form' | 'loading' | 'checkout' | 'done'>('form');
   const [countdown, setCountdown] = useState(900); // 15:00
+  const [orderId, setOrderId] = useState('');
   const [trxId, setTrxId] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copiedNumber, setCopiedNumber] = useState(false);
+  const [copiedAmount, setCopiedAmount] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedAmount, setSubmittedAmount] = useState(0);
 
   const selectedMethod =
     fallbackMethods.find((m) => m.id === selectedMethodId) || fallbackMethods[0];
   const isNagad = selectedMethod.name.toLowerCase().includes('nagad');
-  const brandBg = isNagad ? 'bg-[#F7941D]' : 'bg-[#E2136E]';
-  const brandText = isNagad ? 'text-[#F7941D]' : 'text-[#E2136E]';
-  const brandRing = isNagad ? 'border-[#F7941D]' : 'border-[#E2136E]';
-  const brandSoft = isNagad ? 'bg-[#FFF5E8]' : 'bg-[#FDF0F6]';
+  const walletLogo = getWalletLogo(selectedMethod.name);
+
+  const brandBg = isNagad
+    ? 'bg-gradient-to-r from-[#E31E24] via-[#F25C19] to-[#F7941D]'
+    : 'bg-gradient-to-r from-[#C8105F] via-[#E2136E] to-[#F12D82]';
+  const brandSolid = isNagad ? 'bg-[#F25C19] hover:bg-[#DC4F10]' : 'bg-[#E2136E] hover:bg-[#C8105F]';
+  const brandText = isNagad ? 'text-[#E31E24]' : 'text-[#E2136E]';
+  const brandSoft = isNagad ? 'bg-[#FFF6EE] border-[#FAD7B7]' : 'bg-[#FDF1F6] border-[#F6C8DD]';
 
   useEffect(() => {
     if (step !== 'checkout') return;
@@ -75,28 +97,34 @@ export function RechargeView({
     return `${m}:${s}`;
   };
 
-  const handleCopyNumber = async () => {
-    if (!selectedMethod.number) return;
+  const handleCopyText = async (value: string, target: 'number' | 'amount') => {
+    if (!value) return;
     try {
-      await navigator.clipboard.writeText(selectedMethod.number);
+      await navigator.clipboard.writeText(value);
     } catch {
       // ignore sandbox clipboard block
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    if (target === 'number') {
+      setCopiedNumber(true);
+      setTimeout(() => setCopiedNumber(false), 1800);
+    } else {
+      setCopiedAmount(true);
+      setTimeout(() => setCopiedAmount(false), 1800);
+    }
   };
 
   const handleProceedToGateway = () => {
     const parsed = Number(selectedAmount);
     if (!parsed || Number.isNaN(parsed) || parsed < minDeposit) {
-      setError(`Minimum recharge amount is ৳${minDeposit.toFixed(2)}.`);
+      setError(`সর্বনিম্ন ডিপোজিট পরিমাণ ৳${minDeposit.toFixed(2)}`);
       return;
     }
     setError(null);
+    setOrderId(`GP${Date.now().toString().slice(-8)}`);
     setStep('loading');
     setCountdown(900);
 
-    // GoPay-style 3-second secure gateway redirect animation
+    // GoPay-style 3-second loading overlay
     window.setTimeout(() => {
       setStep('checkout');
     }, 3000);
@@ -105,7 +133,7 @@ export function RechargeView({
   const handleSubmitPayment = () => {
     const parsed = Number(selectedAmount);
     if (!trxId.trim() || trxId.trim().length < 4) {
-      setError('Please enter a valid Transaction ID (TrxID).');
+      setError('সঠিক Transaction ID (TrxID) লিখুন');
       return;
     }
     setError(null);
@@ -116,96 +144,160 @@ export function RechargeView({
     setSelectedAmount('');
   };
 
-  // GoPay-style Payment Checkout Page
+  // Real GoPay-style bKash / Nagad Checkout Page
   if (step === 'checkout') {
+    const numericAmount = Number(selectedAmount) || 0;
     return (
-      <div className="min-h-[calc(100vh-68px)] bg-[#F4F7FC] pb-28 md:pb-12">
-        <div className={`${brandBg} text-white px-4 py-4 shadow-md`}>
-          <div className="max-w-lg mx-auto flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => {
-                setError(null);
-                setStep('form');
-              }}
-              className="inline-flex items-center gap-1 text-[14px] font-medium text-white/95 cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Cancel</span>
-            </button>
-            <div className="font-extrabold text-[17px] tracking-tight">
-              GoPay · {selectedMethod.name}
+      <div className="min-h-[calc(100vh-68px)] bg-[#F2F4F8] pb-28 md:pb-12">
+        {/* Authentic GoPay Brand Top Bar */}
+        <div className={`${brandBg} text-white px-4 pt-4 pb-12 shadow-md`}>
+          <div className="max-w-md mx-auto">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setStep('form');
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-white/15 hover:bg-white/25 px-3 py-1.5 text-[13px] font-semibold text-white cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>বাতিল</span>
+              </button>
+
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[12.5px] font-bold tabular-nums">
+                <Clock className="w-3.5 h-3.5" />
+                <span>{formatTimer(countdown)}</span>
+              </div>
             </div>
-            <div className="inline-flex items-center gap-1 bg-white/20 rounded-full px-2.5 py-1 text-[12px] font-bold tabular-nums">
-              <Clock className="w-3.5 h-3.5" />
-              <span>{formatTimer(countdown)}</span>
+
+            <div className="mt-4 flex items-center justify-between gap-3 bg-white rounded-[16px] px-4 py-3 text-slate-900 shadow-lg">
+              <div className="flex items-center gap-3 min-w-0">
+                {walletLogo ? (
+                  <img
+                    src={walletLogo}
+                    alt={`${selectedMethod.name} logo`}
+                    className="w-12 h-12 rounded-[12px] object-contain bg-white border border-slate-100 p-0.5 shrink-0"
+                  />
+                ) : (
+                  <div className={`w-12 h-12 rounded-[12px] ${brandBg} text-white font-extrabold flex items-center justify-center shrink-0`}>
+                    {selectedMethod.name.slice(0, 1)}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[16px] font-extrabold text-slate-900 truncate">
+                      {selectedMethod.name}
+                    </span>
+                    <span className="text-[10.5px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                      GoPay
+                    </span>
+                  </div>
+                  <div className="text-[12px] text-slate-500 tabular-nums truncate">
+                    অর্ডার আইডি: {orderId}
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-right shrink-0">
+                <div className="text-[11px] font-medium text-slate-400">প্রদেয় টাকা</div>
+                <div className={`text-[18px] font-extrabold tabular-nums ${brandText}`}>
+                  ৳{formatTk(numericAmount)}
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="px-4 pt-5 max-w-lg mx-auto space-y-4">
-          {/* Amount Summary */}
-          <div className="bg-white rounded-[20px] p-5 shadow-card-soft text-center">
-            <div className="text-[13px] font-medium text-slate-400">Payable Amount</div>
-            <div className={`mt-1 text-[34px] font-extrabold tabular-nums ${brandText}`}>
-              ৳{formatTk(Number(selectedAmount) || 0)}
-            </div>
-            <div className="mt-1 text-[12px] text-slate-500">
-              Send Money / Cash Out via <strong>{selectedMethod.name}</strong>
-            </div>
-          </div>
-
-          {/* Account Number to Pay */}
-          <div className="bg-white rounded-[20px] p-5 shadow-card-soft space-y-3">
-            <div className="text-[13px] font-semibold text-slate-700">
-              Step 1 · Copy {selectedMethod.name} Number
-            </div>
-            <div className={`rounded-[14px] ${brandSoft} p-4 flex items-center justify-between gap-3`}>
-              <div className="min-w-0">
-                <div className="text-[11.5px] font-medium text-slate-500">
-                  {selectedMethod.label}
-                </div>
-                <div className={`text-[18px] font-extrabold tabular-nums ${brandText} break-all`}>
-                  {selectedMethod.number}
+        {/* Main GoPay Checkout Card */}
+        <div className="px-4 -mt-7 max-w-md mx-auto space-y-3.5">
+          {/* Amount & Recipient Number Card */}
+          <div className="bg-white rounded-[20px] p-5 shadow-[0_8px_28px_rgba(15,23,42,0.08)] border border-slate-100 space-y-4">
+            {/* Step 1: Payable Amount */}
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-slate-200">
+              <div>
+                <div className="text-[12px] font-medium text-slate-500">সঠিক পরিমাণ পাঠান</div>
+                <div className={`text-[24px] font-extrabold tabular-nums leading-tight ${brandText}`}>
+                  ৳{formatTk(numericAmount)}
                 </div>
               </div>
               <button
                 type="button"
-                onClick={handleCopyNumber}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] ${brandBg} text-white text-[13px] font-semibold cursor-pointer shrink-0`}
+                onClick={() => void handleCopyText(numericAmount.toFixed(0), 'amount')}
+                className="inline-flex items-center gap-1.5 px-3 h-9 rounded-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-[12.5px] font-semibold cursor-pointer shrink-0"
               >
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
+                {copiedAmount ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedAmount ? 'কপি হয়েছে' : 'কপি'}</span>
               </button>
             </div>
-            <ul className="text-[12.5px] text-slate-500 space-y-1">
-              <li>1. Open your {selectedMethod.name} app and select Send Money.</li>
-              <li>2. Send exactly <strong>৳{formatTk(Number(selectedAmount) || 0)}</strong> to the number above.</li>
-              <li>3. Copy the Transaction ID (TrxID) and enter it below.</li>
-            </ul>
+
+            {/* Step 2: Copy Wallet Number */}
+            <div>
+              <div className="flex items-center gap-2 text-[13.5px] font-bold text-slate-800 mb-2">
+                <span className={`w-5 h-5 rounded-full ${brandSolid} text-white text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums`}>
+                  1
+                </span>
+                <span>এই {selectedMethod.name} নম্বরে সেন্ড মানি করুন</span>
+              </div>
+
+              <div className={`rounded-[14px] border ${brandSoft} p-3.5 flex items-center justify-between gap-3`}>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    {selectedMethod.name} পার্সোনাল / এজেন্ট নম্বর
+                  </div>
+                  <div className={`mt-0.5 text-[20px] font-extrabold tracking-wide tabular-nums ${brandText} break-all`}>
+                    {selectedMethod.number}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyText(selectedMethod.number, 'number')}
+                  className={`inline-flex items-center gap-1.5 px-3.5 h-10 rounded-[10px] ${brandSolid} text-white text-[13px] font-bold cursor-pointer shrink-0 shadow-sm`}
+                >
+                  {copiedNumber ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedNumber ? 'কপি হয়েছে' : 'কপি'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Short Instructions */}
+            <div className="rounded-[12px] bg-[#F8FAFC] px-3.5 py-3 text-[12.5px] text-slate-600 space-y-1.5 leading-relaxed">
+              <div className="flex gap-2">
+                <span className="font-bold text-slate-800 tabular-nums">•</span>
+                <span>আপনার <strong>{selectedMethod.name}</strong> অ্যাপ খুলে <strong>Send Money</strong> সিলেক্ট করুন।</span>
+              </div>
+              <div className="flex gap-2">
+                <span className="font-bold text-slate-800 tabular-nums">•</span>
+                <span>উপরের নম্বরে ঠিক <strong className="tabular-nums">৳{formatTk(numericAmount)}</strong> পাঠান।</span>
+              </div>
+              <div className="flex gap-2">
+                <span className="font-bold text-slate-800 tabular-nums">•</span>
+                <span>পেমেন্ট সফল হলে প্রাপ্ত <strong>Transaction ID (TrxID)</strong> নিচে বসান।</span>
+              </div>
+            </div>
           </div>
 
-          {/* Confirm Form */}
-          <div className="bg-white rounded-[20px] p-5 shadow-card-soft space-y-3.5">
-            <div className="text-[13px] font-semibold text-slate-700">
-              Step 2 · Enter Transaction ID
+          {/* Step 3: TrxID Input & Submit Card */}
+          <div className="bg-white rounded-[20px] p-5 shadow-[0_8px_28px_rgba(15,23,42,0.08)] border border-slate-100 space-y-3.5">
+            <div className="flex items-center gap-2 text-[13.5px] font-bold text-slate-800">
+              <span className={`w-5 h-5 rounded-full ${brandSolid} text-white text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums`}>
+                2
+              </span>
+              <span>Transaction ID (TrxID) দিন</span>
             </div>
 
-            <div>
-              <label className="block text-[12px] font-medium text-slate-500 mb-1">
-                Transaction ID (TrxID)
-              </label>
-              <input
-                type="text"
-                value={trxId}
-                onChange={(e) => {
-                  setTrxId(e.target.value);
-                  setError(null);
-                }}
-                placeholder="Enter TrxID from SMS"
-                className="w-full h-11 rounded-[10px] bg-[#F3F6FA] px-4 text-[14.5px] text-slate-900 outline-none focus:ring-2 focus:ring-[#246BFD]/30 uppercase"
-              />
-            </div>
+            <input
+              type="text"
+              value={trxId}
+              onChange={(e) => {
+                setTrxId(e.target.value);
+                setError(null);
+              }}
+              placeholder="উদাহরণ: 9AB7C6D5E4"
+              className={`w-full h-12 rounded-[12px] bg-[#F4F6FA] border-2 border-slate-200/80 px-4 text-[15px] font-semibold tracking-wider text-slate-900 placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-normal outline-none uppercase tabular-nums ${
+                isNagad ? 'focus:border-[#F25C19]' : 'focus:border-[#E2136E]'
+              }`}
+            />
 
             {error && (
               <div className="text-[13px] font-medium text-rose-600 bg-rose-50 px-3.5 py-2.5 rounded-[10px]">
@@ -216,10 +308,15 @@ export function RechargeView({
             <button
               type="button"
               onClick={handleSubmitPayment}
-              className={`w-full h-12 rounded-[12px] ${brandBg} hover:opacity-95 text-white text-[15.5px] font-bold shadow-md cursor-pointer`}
+              className={`w-full h-12 rounded-[12px] ${brandSolid} active:scale-[0.99] text-white text-[15.5px] font-bold shadow-md cursor-pointer transition-all`}
             >
-              Confirm Payment
+              পেমেন্ট নিশ্চিত করুন
             </button>
+
+            <div className="flex items-center justify-center gap-1.5 text-[11.5px] text-slate-400 pt-0.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+              <span>GoPay নিরাপদ পেমেন্ট গেটওয়ে · ট্রানজেকশন যাচাইকৃত</span>
+            </div>
           </div>
         </div>
       </div>
@@ -234,10 +331,10 @@ export function RechargeView({
           <div className="w-16 h-16 rounded-full bg-emerald-50 text-[#14B473] flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-9 h-9" />
           </div>
-          <h1 className="text-[20px] font-bold text-slate-900">Payment Submitted</h1>
+          <h1 className="text-[20px] font-bold text-slate-900">পেমেন্ট জমা হয়েছে</h1>
           <p className="text-[14px] text-slate-500 leading-relaxed">
-            Your <strong>{selectedMethod.name}</strong> deposit request of{' '}
-            <strong>৳{formatTk(submittedAmount)}</strong> has been sent to the admin panel for approval.
+            আপনার <strong>{selectedMethod.name}</strong> ডিপোজিট রিকোয়েস্ট{' '}
+            <strong className="tabular-nums">৳{formatTk(submittedAmount)}</strong> অ্যাপ্রুভালের জন্য অ্যাডমিন প্যানেলে পাঠানো হয়েছে।
           </p>
           <div className="grid grid-cols-2 gap-3 pt-2">
             <button
@@ -245,14 +342,14 @@ export function RechargeView({
               onClick={onHistory}
               className="h-11 rounded-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
             >
-              History
+              ডিপোজিট হিস্টোরি
             </button>
             <button
               type="button"
               onClick={() => setStep('form')}
               className="h-11 rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] text-white font-semibold cursor-pointer"
             >
-              Done
+              সম্পন্ন
             </button>
           </div>
         </div>
@@ -262,7 +359,7 @@ export function RechargeView({
 
   return (
     <div className="min-h-[calc(100vh-68px)] pb-28 md:pb-12 bg-[#F4F7FC]">
-      {/* Exact top bar: ← Back | Recharge | History */}
+      {/* Top Bar */}
       <div className="sticky top-0 md:static z-30 bg-white md:bg-transparent border-b border-slate-100 md:border-none h-14 px-4 md:px-0 flex items-center justify-between md:mb-4">
         <button
           type="button"
@@ -270,17 +367,17 @@ export function RechargeView({
           className="inline-flex items-center gap-1.5 text-[15px] font-medium text-slate-800 hover:text-[#246BFD] transition-colors cursor-pointer whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
+          <span>ফিরে যান</span>
         </button>
 
-        <h1 className="text-[18px] font-semibold text-slate-900">Recharge</h1>
+        <h1 className="text-[18px] font-bold text-slate-900">ডিপোজিট</h1>
 
         <button
           type="button"
           onClick={onHistory}
-          className="text-[15px] font-medium text-slate-800 hover:text-[#246BFD] transition-colors cursor-pointer whitespace-nowrap"
+          className="text-[14px] font-semibold text-[#246BFD] hover:text-[#1A58DB] transition-colors cursor-pointer whitespace-nowrap"
         >
-          History
+          হিস্টোরি
         </button>
       </div>
 
@@ -289,7 +386,7 @@ export function RechargeView({
         <div className="bg-white rounded-[20px] p-5 shadow-card-soft">
           {/* Elevated My Balance card */}
           <div className="bg-white rounded-[14px] shadow-[0_4px_20px_rgba(15,23,42,0.06)] py-6 px-4 text-center mb-5 border border-slate-100/80">
-            <div className="text-[14px] font-medium text-slate-400">My Balance</div>
+            <div className="text-[14px] font-medium text-slate-400">আমার ব্যালেন্স</div>
             <div className="mt-1.5 text-[28px] font-bold text-[#2563EB] tabular-nums leading-tight">
               ৳{formatTk(balance)}
             </div>
@@ -307,13 +404,13 @@ export function RechargeView({
                     setSelectedAmount(amt.toString());
                     setError(null);
                   }}
-                  className={`h-11 rounded-[10px] border text-[13.5px] font-medium tabular-nums transition-all cursor-pointer whitespace-nowrap ${
+                  className={`h-11 rounded-[10px] border text-[13.5px] font-semibold tabular-nums transition-all cursor-pointer whitespace-nowrap ${
                     isSelected
-                      ? 'bg-[#EFF6FF] border-[#2563EB] text-[#2563EB] font-semibold'
+                      ? 'bg-[#EFF6FF] border-[#2563EB] text-[#2563EB]'
                       : 'bg-[#F8FAFC] border-slate-200/80 text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                   }`}
                 >
-                  ৳{amt.toFixed(2)}
+                  ৳{amt.toFixed(0)}
                 </button>
               );
             })}
@@ -330,41 +427,50 @@ export function RechargeView({
                 setSelectedAmount(e.target.value);
                 setError(null);
               }}
-              placeholder={`Minimum: ৳${minDeposit.toFixed(2)}`}
+              placeholder={`সর্বনিম্ন পরিমাণ: ৳${minDeposit.toFixed(0)}`}
               className="w-full h-12 rounded-[10px] bg-[#F3F6FA] px-4 text-[14.5px] text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#246BFD]/30 transition-all tabular-nums"
             />
           </div>
 
-          {/* Separate bKash & Nagad GoPay Method Selector */}
+          {/* bKash & Nagad Method Selector with user-provided logos */}
           <div className="mb-5">
-            <div className="text-[12.5px] font-semibold text-slate-500 mb-2">
-              Select Payment Method (GoPay)
+            <div className="text-[13px] font-semibold text-slate-600 mb-2">
+              পেমেন্ট মাধ্যম নির্বাচন করুন (GoPay)
             </div>
             <div className="grid grid-cols-2 gap-3">
               {fallbackMethods.map((pm) => {
                 const isActive = selectedMethod.id === pm.id;
                 const nagad = pm.name.toLowerCase().includes('nagad');
+                const logo = getWalletLogo(pm.name);
                 return (
                   <button
                     key={pm.id}
                     type="button"
                     onClick={() => setSelectedMethodId(pm.id)}
-                    className={`h-14 rounded-[12px] border-2 px-3 flex items-center justify-center gap-2.5 font-bold text-[15px] transition-all cursor-pointer ${
+                    className={`h-16 rounded-[14px] border-2 px-3 flex items-center justify-center gap-2.5 font-bold text-[15px] transition-all cursor-pointer ${
                       isActive
                         ? nagad
-                          ? 'border-[#F7941D] bg-[#FFF5E8] text-[#F7941D]'
-                          : 'border-[#E2136E] bg-[#FDF0F6] text-[#E2136E]'
+                          ? 'border-[#F25C19] bg-[#FFF6EE] text-[#E31E24] shadow-sm'
+                          : 'border-[#E2136E] bg-[#FDF1F6] text-[#E2136E] shadow-sm'
                         : 'border-slate-200 bg-[#F8FAFC] text-slate-700 hover:border-slate-300'
                     }`}
                   >
-                    <span
-                      className={`w-7 h-7 rounded-[8px] text-white text-[12px] font-extrabold flex items-center justify-center ${
-                        nagad ? 'bg-[#F7941D]' : 'bg-[#E2136E]'
-                      }`}
-                    >
-                      {pm.name.slice(0, 1)}
-                    </span>
-                    <span>{pm.name}</span>
+                    {logo ? (
+                      <img
+                        src={logo}
+                        alt={`${pm.name} logo`}
+                        className="w-10 h-10 rounded-[10px] object-contain bg-white border border-slate-100 p-0.5 shrink-0"
+                      />
+                    ) : (
+                      <span
+                        className={`w-9 h-9 rounded-[10px] text-white text-[13px] font-extrabold flex items-center justify-center ${
+                          nagad ? 'bg-[#F25C19]' : 'bg-[#E2136E]'
+                        }`}
+                      >
+                        {pm.name.slice(0, 1)}
+                      </span>
+                    )}
+                    <span className="truncate">{pm.name}</span>
                   </button>
                 );
               })}
@@ -381,33 +487,38 @@ export function RechargeView({
           <button
             type="button"
             onClick={handleProceedToGateway}
-            className={`w-full h-[48px] rounded-[10px] ${
-              isNagad ? brandBg : 'bg-[#246BFD] hover:bg-[#1A58DB]'
-            } active:scale-[0.99] text-white text-[15.5px] font-semibold transition-all shadow-[0_8px_18px_rgba(36,107,253,0.28)] cursor-pointer border ${
-              isNagad ? brandRing : 'border-transparent'
-            }`}
+            className={`w-full h-[48px] rounded-[12px] ${brandSolid} active:scale-[0.99] text-white text-[15.5px] font-bold transition-all shadow-md cursor-pointer`}
           >
-            Recharge Now ({selectedMethod.name})
+            এখনই ডিপোজিট করুন ({selectedMethod.name})
           </button>
         </div>
 
         {/* Recharge Notes card */}
         <div className="bg-white rounded-[20px] p-5 shadow-card-soft">
-          <h2 className="text-[16px] font-semibold text-slate-900 mb-3">Recharge Notes</h2>
+          <h2 className="text-[16px] font-bold text-slate-900 mb-3">ডিপোজিট নিয়মাবলী</h2>
           <ul className="space-y-2 text-[13.5px] text-slate-500 leading-relaxed">
-            <li>1. The minimum recharge amount is ৳{minDeposit.toFixed(2)}.</li>
-            <li>2. Select bKash or Nagad to open the GoPay checkout page.</li>
-            <li>3. Enter your Transaction ID (TrxID) to submit for admin approval.</li>
-            <li>4. All recharge entries appear in your history and live panel.</li>
+            <li>1. সর্বনিম্ন ডিপোজিট পরিমাণ <strong className="tabular-nums text-slate-700">৳{minDeposit.toFixed(0)}</strong>।</li>
+            <li>2. bKash অথবা Nagad সিলেক্ট করে GoPay পেমেন্ট পেজে যান।</li>
+            <li>3. শুধুমাত্র Transaction ID (TrxID) দিয়ে সাবমিট করলেই রিকোয়েস্ট অ্যাডমিন প্যানেলে যাবে।</li>
+            <li>4. সব ডিপোজিটের রেকর্ড ডিপোজিট হিস্টোরি পেজে দেখতে পারবেন।</li>
           </ul>
         </div>
 
         {/* Upward-scrolling Recent Deposits list */}
         <div className="bg-white rounded-[20px] p-5 shadow-card-soft">
-          <h2 className="text-[16px] font-semibold text-slate-900 mb-3">Recent Deposits</h2>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-[16px] font-bold text-slate-900">সাম্প্রতিক ডিপোজিট</h2>
+            <button
+              type="button"
+              onClick={onHistory}
+              className="text-[12.5px] font-semibold text-[#246BFD] cursor-pointer"
+            >
+              সব দেখুন
+            </button>
+          </div>
           {depositRequests.length === 0 ? (
             <p className="text-[13.5px] text-slate-400 text-center py-4">
-              No deposit records yet.
+              এখনো কোনো ডিপোজিট রেকর্ড নেই।
             </p>
           ) : (
             <div className="ticker-container relative h-44 overflow-hidden">
@@ -421,7 +532,7 @@ export function RechargeView({
                     className="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-none text-[13.5px]"
                   >
                     <div className="min-w-0">
-                      <div className="font-semibold text-slate-800 truncate">
+                      <div className="font-semibold text-slate-800 truncate tabular-nums">
                         {maskPhone(item.userPhone)}
                       </div>
                       <div className="text-[11.5px] text-slate-400 flex items-center gap-1.5 flex-wrap mt-0.5">
@@ -436,9 +547,9 @@ export function RechargeView({
                                 : 'text-amber-600'
                           }`}
                         >
-                          {item.status}
+                          {getStatusLabel(item.status)}
                         </span>
-                        {item.createdAt && <span>· {item.createdAt}</span>}
+                        {item.createdAt && <span className="tabular-nums">· {item.createdAt}</span>}
                       </div>
                     </div>
                     <span className="font-bold text-[#14B473] tabular-nums shrink-0">
@@ -452,12 +563,12 @@ export function RechargeView({
         </div>
       </div>
 
-      {/* 3-second dimmed loading overlay with 3 animated white dots (matching user screenshot) */}
+      {/* 3-second dimmed loading overlay with 3 animated white dots */}
       {step === 'loading' && (
         <div
           role="status"
           aria-live="polite"
-          aria-label="Loading payment gateway"
+          aria-label="পেমেন্ট পেজ লোড হচ্ছে"
           className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center"
         >
           <div className="flex items-center gap-3.5">
@@ -474,9 +585,7 @@ export function RechargeView({
               style={{ animationDelay: '360ms' }}
             />
           </div>
-          <span className="sr-only">
-            <ShieldCheck className="w-4 h-4" /> Loading payment page...
-          </span>
+          <span className="sr-only">পেমেন্ট পেজ লোড হচ্ছে...</span>
         </div>
       )}
     </div>

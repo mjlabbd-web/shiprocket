@@ -70,13 +70,13 @@ export function DashboardView({
     if (ok) {
       setFeedback({
         type: 'ok',
-        text: `Successfully activated ${selectedPlan.vip} · ${selectedPlan.name}.`,
+        text: `${selectedPlan.vip} · ${selectedPlan.name} সফলভাবে চালু হয়েছে।`,
       });
       setSelectedPlan(null);
     } else {
       setFeedback({
         type: 'err',
-        text: `Insufficient balance for ${selectedPlan.name} (৳${selectedPlan.price.toFixed(2)}). Please recharge first.`,
+        text: `${selectedPlan.name} (৳${selectedPlan.price.toFixed(2)}) চালু করতে পর্যাপ্ত ব্যালেন্স নেই। আগে ডিপোজিট করুন।`,
       });
     }
   };
@@ -126,7 +126,7 @@ export function DashboardView({
             </div>
             <div>
               <div className="text-[12.5px] font-medium text-white/85 leading-snug">
-                Welcome back to
+                স্বাগতম
               </div>
               <div className="text-[19px] font-bold tracking-tight leading-tight text-white">
                 shiprocket
@@ -138,7 +138,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onOpenModal('notifications')}
-              aria-label="Notifications"
+              aria-label="নোটিফিকেশন"
               className="w-[42px] h-[42px] rounded-full bg-white/15 border border-white/20 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer"
             >
               <Bell className="w-[19px] h-[19px] text-white" strokeWidth={2} />
@@ -146,7 +146,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('support')}
-              aria-label="Customer support"
+              aria-label="কাস্টমার সার্ভিস"
               className="w-[42px] h-[42px] rounded-full bg-white/15 border border-white/20 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer"
             >
               <Headphones className="w-[19px] h-[19px] text-white" strokeWidth={2} />
@@ -158,7 +158,7 @@ export function DashboardView({
         <div className="relative z-10 mt-7 md:mt-8">
           <div className="flex items-center gap-2 text-[14px] font-medium text-white/90">
             <CreditCard className="w-[18px] h-[18px] text-white/85" strokeWidth={1.8} />
-            <span>Total available balance</span>
+            <span>মোট ব্যালেন্স</span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1 font-extrabold tracking-tight tabular-nums">
             <span className="text-[28px] leading-none">৳</span>
@@ -171,7 +171,7 @@ export function DashboardView({
               className="inline-flex items-center gap-1.5 rounded-full bg-white/18 hover:bg-white/25 border border-white/15 px-3.5 py-1.5 text-[13px] font-medium text-white transition-colors cursor-pointer tabular-nums"
             >
               <TrendingUp className="w-3.5 h-3.5 text-white" strokeWidth={2.2} />
-              <span>Active plan: ৳{formatUsd(activePlanTotal)}</span>
+              <span>চালু প্ল্যান: ৳{formatUsd(activePlanTotal)}</span>
             </button>
 
             {safeBanners.length > 1 && (
@@ -205,7 +205,7 @@ export function DashboardView({
           <span className="w-7 h-7 rounded-[8px] bg-white/20 flex items-center justify-center">
             <Plus className="w-4 h-4 text-white" strokeWidth={2.5} />
           </span>
-          <span>Deposit</span>
+          <span>ডিপোজিট</span>
         </button>
 
         <button
@@ -216,14 +216,14 @@ export function DashboardView({
           <span className="w-7 h-7 rounded-[8px] bg-white/20 flex items-center justify-center">
             <ArrowUp className="w-4 h-4 text-white" strokeWidth={2.5} />
           </span>
-          <span>Withdraw</span>
+          <span>উইথড্র</span>
         </button>
       </div>
 
       {/* Quick services section */}
       <section className="mt-7 px-4 md:px-1">
         <h2 className="text-[19px] font-bold text-[#0F172A] tracking-tight mb-4">
-          Quick services
+          দ্রুত সেবা
         </h2>
 
         <div className="grid grid-cols-4 gap-2.5 md:gap-4">
@@ -236,10 +236,10 @@ export function DashboardView({
               <Calendar className="w-[22px] h-[22px]" strokeWidth={2.1} />
             </div>
             <span className="mt-3 text-[12.5px] md:text-[14px] font-bold text-[#0F172A] leading-tight">
-              Check-in
+              চেক-ইন
             </span>
             <span className="mt-1 text-[10.5px] md:text-[12px] text-slate-400 leading-tight">
-              Daily reward
+              দৈনিক বোনাস
             </span>
           </button>
 
@@ -252,10 +252,10 @@ export function DashboardView({
               <Users className="w-[22px] h-[22px]" strokeWidth={2.1} />
             </div>
             <span className="mt-3 text-[12.5px] md:text-[14px] font-bold text-[#0F172A] leading-tight">
-              Daily Task
+              ডেইলি টাস্ক
             </span>
             <span className="mt-1 text-[10.5px] md:text-[12px] text-slate-400 leading-tight">
-              Invite &amp; earn
+              রেফার ও আয়
             </span>
           </button>
 
@@ -268,10 +268,10 @@ export function DashboardView({
               <Gift className="w-[22px] h-[22px]" strokeWidth={2.1} />
             </div>
             <span className="mt-3 text-[12.5px] md:text-[14px] font-bold text-[#0F172A] leading-tight">
-              Spin Reward
+              স্পিন বোনাস
             </span>
             <span className="mt-1 text-[10.5px] md:text-[12px] text-slate-400 leading-tight">
-              Lucky draw
+              লাকি ড্র
             </span>
           </button>
 
@@ -284,10 +284,10 @@ export function DashboardView({
               <Send className="w-[21px] h-[21px] -translate-x-0.5 translate-y-0.5" strokeWidth={2.1} />
             </div>
             <span className="mt-3 text-[12.5px] md:text-[14px] font-bold text-[#0F172A] leading-tight">
-              Channel
+              চ্যানেল
             </span>
             <span className="mt-1 text-[10.5px] md:text-[12px] text-slate-400 leading-tight">
-              Telegram
+              টেলিগ্রাম
             </span>
           </button>
         </div>
@@ -299,7 +299,7 @@ export function DashboardView({
           <div className="flex items-center gap-2.5">
             <span className="w-[4px] h-5 rounded-full bg-[#246BFD]" />
             <h2 className="text-[19px] font-bold text-[#0F172A] tracking-tight">
-              Investment Plans
+              ইনভেস্টমেন্ট প্ল্যান
             </h2>
           </div>
           <button
@@ -307,7 +307,7 @@ export function DashboardView({
             onClick={() => onNavigate('invest')}
             className="text-[13px] font-semibold text-[#246BFD] hover:text-[#1A58DB] transition-colors cursor-pointer whitespace-nowrap"
           >
-            View All
+            সব দেখুন
           </button>
         </div>
 
@@ -365,21 +365,21 @@ export function DashboardView({
 
                 <div className="mt-4 rounded-[12px] bg-[#F6F8FC] px-4 py-3.5 space-y-2.5 text-[14px]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-400 font-medium">Daily Income</span>
+                    <span className="text-slate-400 font-medium">দৈনিক আয়</span>
                     <span className="font-semibold text-slate-900 tabular-nums">
                       ৳{plan.dailyIncome.toFixed(2)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-400 font-medium">Total Revenue</span>
+                    <span className="text-slate-400 font-medium">মোট আয়</span>
                     <span className="font-semibold text-slate-900 tabular-nums">
                       ৳{plan.totalRevenue.toFixed(2)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-400 font-medium">Cycle</span>
+                    <span className="text-slate-400 font-medium">মেয়াদ</span>
                     <span className="font-semibold text-slate-900 tabular-nums">
-                      {plan.cycleDays} Days
+                      {plan.cycleDays} দিন
                     </span>
                   </div>
                 </div>
@@ -393,7 +393,7 @@ export function DashboardView({
                 }}
                 className="mt-4 w-full h-[46px] rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] active:scale-[0.99] text-white text-[15px] font-semibold transition-all shadow-[0_6px_16px_rgba(36,107,253,0.25)] cursor-pointer"
               >
-                Invest Now
+                ইনভেস্ট করুন
               </button>
 
               {(() => {
@@ -419,12 +419,12 @@ export function DashboardView({
           <div className="w-full max-w-sm bg-white rounded-[24px] p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-[18px] font-bold text-slate-900">
-                Confirm Plan · {selectedPlan.vip}
+                প্ল্যান নিশ্চিত করুন · {selectedPlan.vip}
               </h3>
               <button
                 type="button"
                 onClick={() => setSelectedPlan(null)}
-                aria-label="Close modal"
+                aria-label="বন্ধ করুন"
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -433,23 +433,23 @@ export function DashboardView({
 
             <div className="rounded-[14px] bg-[#F6F8FC] p-4 space-y-2.5 text-[14px] mb-4">
               <div className="flex justify-between">
-                <span className="text-slate-500">Plan Name</span>
+                <span className="text-slate-500">প্ল্যানের নাম</span>
                 <span className="font-semibold text-slate-900">{selectedPlan.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Plan Cost</span>
+                <span className="text-slate-500">প্ল্যান মূল্য</span>
                 <span className="font-bold text-[#246BFD] tabular-nums">
                   ৳{selectedPlan.price.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Daily Income</span>
+                <span className="text-slate-500">দৈনিক আয়</span>
                 <span className="font-semibold text-slate-900 tabular-nums">
                   ৳{selectedPlan.dailyIncome.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Your Balance</span>
+                <span className="text-slate-500">আপনার ব্যালেন্স</span>
                 <span className="font-semibold text-slate-900 tabular-nums">
                   ৳{balance.toFixed(2)}
                 </span>
@@ -459,7 +459,7 @@ export function DashboardView({
             {balance < selectedPlan.price ? (
               <div className="space-y-2.5">
                 <p className="text-[13px] text-rose-600 font-medium text-center">
-                  Insufficient balance. Recharge at least ৳{(selectedPlan.price - balance).toFixed(2)} more.
+                  পর্যাপ্ত ব্যালেন্স নেই। আরও অন্তত <span className="tabular-nums">৳{(selectedPlan.price - balance).toFixed(2)}</span> ডিপোজিট করুন।
                 </p>
                 <button
                   type="button"
@@ -469,7 +469,7 @@ export function DashboardView({
                   }}
                   className="w-full h-11 rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] text-white font-semibold cursor-pointer"
                 >
-                  Go to Recharge
+                  ডিপোজিটে যান
                 </button>
               </div>
             ) : (
@@ -479,14 +479,14 @@ export function DashboardView({
                   onClick={() => setSelectedPlan(null)}
                   className="h-11 rounded-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
                 >
-                  Cancel
+                  বাতিল
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmInvest}
                   className="h-11 rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] text-white font-semibold cursor-pointer"
                 >
-                  Confirm
+                  নিশ্চিত করুন
                 </button>
               </div>
             )}
@@ -498,7 +498,7 @@ export function DashboardView({
       <button
         type="button"
         onClick={() => onNavigate('support')}
-        aria-label="Open support chat"
+        aria-label="কাস্টমার সার্ভিস চ্যাট খুলুন"
         className="fixed right-4 bottom-24 md:right-8 md:bottom-8 z-30 w-[54px] h-[54px] rounded-full bg-[#246BFD] hover:bg-[#1A58DB] text-white shadow-[0_10px_24px_rgba(36,107,253,0.42)] flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer"
       >
         <PhoneCall className="w-6 h-6" strokeWidth={2.2} />

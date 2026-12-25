@@ -58,8 +58,8 @@ export function TeamView({
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: 'Join shiprocket',
-          text: `Register with my referral code ${inviteCode} and get ৳200 bonus!`,
+          title: 'shiprocket এ যোগ দিন',
+          text: `আমার রেফারেল কোড ${inviteCode} দিয়ে রেজিস্ট্রেশন করুন এবং ৳200 বোনাস পান!`,
           url: inviteUrl,
         });
         return;
@@ -94,7 +94,7 @@ export function TeamView({
             onClick={() => setShowInvite(true)}
             className="bg-gradient-to-r from-[#FFA11E] to-[#FF7B00] hover:from-[#FF9608] hover:to-[#EA6E00] text-white text-[14px] font-semibold px-5 py-1.5 rounded-[10px] shadow-[0_6px_16px_rgba(255,123,0,0.35)] underline underline-offset-2 transition-all cursor-pointer active:scale-95"
           >
-            Invite
+            ইনভাইট
           </button>
         </div>
 
@@ -103,15 +103,15 @@ export function TeamView({
         </div>
 
         <div className="relative z-10">
-          <div className="text-[19px] font-medium text-white/95">Commission Bonus</div>
+          <div className="text-[19px] font-medium text-white/95">কমিশন বোনাস</div>
           <div className="mt-1 text-[40px] sm:text-[46px] font-bold tracking-tight tabular-nums leading-none">
             ৳{formatTk(commissionBonus)}
           </div>
 
           <div className="mt-5 space-y-1.5 text-[14.5px] text-white/90 leading-snug">
-            <div>Direct Referral (Level 1): {level1Rate}%</div>
-            <div>Indirect Referral (Level 2): {level2Rate}%</div>
-            <div>Indirect Referral (Level 3): {level3Rate}%</div>
+            <div className="tabular-nums">সরাসরি রেফারেল (লেভেল 1): {level1Rate}%</div>
+            <div className="tabular-nums">পরোক্ষ রেফারেল (লেভেল 2): {level2Rate}%</div>
+            <div className="tabular-nums">পরোক্ষ রেফারেল (লেভেল 3): {level3Rate}%</div>
           </div>
 
           <div className="border-t border-white/25 my-5" />
@@ -121,13 +121,13 @@ export function TeamView({
               <div className="text-[22px] font-semibold tabular-nums leading-tight">
                 ৳{formatTk(todayBonus)}
               </div>
-              <div className="mt-1 text-[13.5px] text-white/85">Today&apos;s Bonus</div>
+              <div className="mt-1 text-[13.5px] text-white/85">আজকের বোনাস</div>
             </div>
             <div>
               <div className="text-[22px] font-semibold tabular-nums leading-tight">
                 {totalPromotions}
               </div>
-              <div className="mt-1 text-[13.5px] text-white/85">Total Promotions</div>
+              <div className="mt-1 text-[13.5px] text-white/85">মোট রেফারেল</div>
             </div>
           </div>
         </div>
@@ -136,8 +136,8 @@ export function TeamView({
       {/* Referral Link Copy & Share Box */}
       <section className="mt-4 bg-white rounded-[20px] p-4 shadow-card-soft space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-[14px] font-bold text-slate-900">Your Referral Link</span>
-          <span className="text-[13px] font-bold text-[#246BFD] tracking-wider">{inviteCode}</span>
+          <span className="text-[14.5px] font-bold text-slate-900">আপনার রেফারেল লিংক</span>
+          <span className="text-[13px] font-bold text-[#246BFD] tracking-wider tabular-nums">{inviteCode}</span>
         </div>
         <div className="rounded-[10px] bg-[#F4F7FC] px-3.5 py-2.5 text-[12.5px] text-slate-600 truncate">
           {inviteUrl}
@@ -149,7 +149,7 @@ export function TeamView({
             className="h-10 rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? 'Copied!' : 'Copy Link'}</span>
+            <span>{copied ? 'কপি হয়েছে!' : 'লিংক কপি করুন'}</span>
           </button>
           <button
             type="button"
@@ -157,15 +157,15 @@ export function TeamView({
             className="h-10 rounded-[10px] bg-[#14B473] hover:bg-[#109D63] text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
-            <span>Share Link</span>
+            <span>লিংক শেয়ার করুন</span>
           </button>
         </div>
       </section>
 
       {/* My Commission section */}
       <section className="mt-6">
-        <h2 className="text-[24px] font-semibold text-slate-900 mb-3.5 tracking-tight">
-          My Commission
+        <h2 className="text-[22px] font-bold text-slate-900 mb-3.5 tracking-tight">
+          আমার কমিশন
         </h2>
 
         <div className="space-y-3.5">
@@ -176,7 +176,7 @@ export function TeamView({
             >
               <div className="bg-[#EBF4FF] px-4 py-3 flex items-center gap-2.5">
                 <Gem className="w-5 h-5 text-[#60A5FA]" strokeWidth={2.2} />
-                <span className="text-[16px] font-bold text-[#1E56C5]">
+                <span className="text-[16px] font-bold text-[#1E56C5] tabular-nums">
                   {tier.level} {tier.rate}
                 </span>
               </div>
@@ -185,19 +185,19 @@ export function TeamView({
                   <div className="text-[16px] font-bold text-slate-900 tabular-nums">
                     {tier.members}
                   </div>
-                  <div className="text-[12px] text-slate-400 mt-0.5">Members</div>
+                  <div className="text-[12px] text-slate-400 mt-0.5">সদস্য</div>
                 </div>
                 <div>
                   <div className="text-[16px] font-bold text-slate-900 tabular-nums">
                     ৳{tier.deposit.toFixed(2)}
                   </div>
-                  <div className="text-[12px] text-slate-400 mt-0.5">Deposits</div>
+                  <div className="text-[12px] text-slate-400 mt-0.5">ডিপোজিট</div>
                 </div>
                 <div>
                   <div className="text-[16px] font-bold text-[#246BFD] tabular-nums">
                     ৳{tier.earned.toFixed(2)}
                   </div>
-                  <div className="text-[12px] text-slate-400 mt-0.5">Earned</div>
+                  <div className="text-[12px] text-slate-400 mt-0.5">আয়</div>
                 </div>
               </div>
             </div>
@@ -214,11 +214,11 @@ export function TeamView({
         >
           <div className="w-full max-w-sm bg-white rounded-[24px] p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[18px] font-bold text-slate-900">Invite Friends</h3>
+              <h3 className="text-[18px] font-bold text-slate-900">বন্ধুদের ইনভাইট করুন</h3>
               <button
                 type="button"
                 onClick={() => setShowInvite(false)}
-                aria-label="Close invite modal"
+                aria-label="বন্ধ করুন"
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -226,13 +226,13 @@ export function TeamView({
             </div>
 
             <div className="rounded-[14px] bg-[#F4F7FC] p-4 text-center mb-4">
-              <div className="text-[12px] font-medium text-slate-500">Your Referral Code</div>
+              <div className="text-[12px] font-medium text-slate-500">আপনার রেফারেল কোড</div>
               <div className="mt-1 text-[24px] font-extrabold tracking-[0.12em] text-[#246BFD] tabular-nums">
                 {inviteCode}
               </div>
             </div>
 
-            <div className="text-[12.5px] font-medium text-slate-500 mb-1.5">Referral Link</div>
+            <div className="text-[12.5px] font-medium text-slate-500 mb-1.5">রেফারেল লিংক</div>
             <div className="flex items-center gap-2 rounded-[10px] bg-slate-100 px-3 py-2.5 mb-4">
               <span className="text-[12.5px] text-slate-700 truncate flex-1">{inviteUrl}</span>
             </div>
@@ -244,7 +244,7 @@ export function TeamView({
                 className="h-11 rounded-[10px] bg-[#246BFD] hover:bg-[#1A58DB] text-white font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copied ? 'Copied!' : 'Copy'}</span>
+                <span>{copied ? 'কপি হয়েছে!' : 'কপি'}</span>
               </button>
               <button
                 type="button"
@@ -252,7 +252,7 @@ export function TeamView({
                 className="h-11 rounded-[10px] bg-[#14B473] hover:bg-[#109D63] text-white font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Share2 className="w-4 h-4" />
-                <span>Share</span>
+                <span>শেয়ার</span>
               </button>
             </div>
           </div>

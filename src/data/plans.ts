@@ -97,8 +97,8 @@ export const DAILY_TASKS = [
   {
     id: 'task-1-deposit',
     order: 1,
-    title: 'Task 1 · Complete 1 Deposit',
-    subtitle: 'Make a deposit to unlock your bonus',
+    title: 'টাস্ক 1 · 1টি ডিপোজিট করুন',
+    subtitle: 'বোনাস আনলক করতে একটি ডিপোজিট সম্পন্ন করুন',
     reward: 14,
     type: 'deposit' as const,
     target: 1,
@@ -106,8 +106,8 @@ export const DAILY_TASKS = [
   {
     id: 'task-2-ref1',
     order: 2,
-    title: 'Task 2 · Complete 1 Referral',
-    subtitle: 'Invite 1 friend via your referral link',
+    title: 'টাস্ক 2 · 1টি রেফার সম্পন্ন করুন',
+    subtitle: 'আপনার রেফারেল লিংক দিয়ে 1 জন বন্ধুকে যুক্ত করুন',
     reward: 6,
     type: 'referral' as const,
     target: 1,
@@ -115,8 +115,8 @@ export const DAILY_TASKS = [
   {
     id: 'task-3-ref5',
     order: 3,
-    title: 'Task 3 · Complete 5 Referrals',
-    subtitle: 'Invite 5 friends via your referral link',
+    title: 'টাস্ক 3 · 5টি রেফার সম্পন্ন করুন',
+    subtitle: 'আপনার রেফারেল লিংক দিয়ে 5 জন বন্ধুকে যুক্ত করুন',
     reward: 50,
     type: 'referral' as const,
     target: 5,
@@ -124,8 +124,8 @@ export const DAILY_TASKS = [
   {
     id: 'task-4-ref10',
     order: 4,
-    title: 'Task 4 · Complete 10 Referrals',
-    subtitle: 'Invite 10 friends via your referral link',
+    title: 'টাস্ক 4 · 10টি রেফার সম্পন্ন করুন',
+    subtitle: 'আপনার রেফারেল লিংক দিয়ে 10 জন বন্ধুকে যুক্ত করুন',
     reward: 150,
     type: 'referral' as const,
     target: 10,
@@ -144,9 +144,9 @@ export const SPIN_SEGMENTS = [
 ];
 
 export const COMMISSION_LEVELS = [
-  { level: 'LV1', rate: '20%', label: 'Direct Referral (Level 1)', members: 0, deposit: 0, earned: 0 },
-  { level: 'LV2', rate: '3%', label: 'Indirect Referral (Level 2)', members: 0, deposit: 0, earned: 0 },
-  { level: 'LV3', rate: '1%', label: 'Indirect Referral (Level 3)', members: 0, deposit: 0, earned: 0 },
+  { level: 'LV1', rate: '20%', label: 'সরাসরি রেফারেল (লেভেল 1)', members: 0, deposit: 0, earned: 0 },
+  { level: 'LV2', rate: '3%', label: 'পরোক্ষ রেফারেল (লেভেল 2)', members: 0, deposit: 0, earned: 0 },
+  { level: 'LV3', rate: '1%', label: 'পরোক্ষ রেফারেল (লেভেল 3)', members: 0, deposit: 0, earned: 0 },
 ];
 
 export const DEFAULT_DEPOSIT_METHODS = [
@@ -172,8 +172,8 @@ export const DEFAULT_ADMIN_SETTINGS = {
   level1Rate: 20,
   level2Rate: 3,
   level3Rate: 1,
-  siteNotice: 'Welcome to shiprocket! Registration bonus ৳200 added for new accounts.',
-  supportNote: 'Average response under 5 minutes.',
+  siteNotice: 'shiprocket এ স্বাগতম! নতুন অ্যাকাউন্টে ৳200 রেজিস্ট্রেশন বোনাস যুক্ত করা হয়েছে।',
+  supportNote: 'গড়ে 5 মিনিটের মধ্যে উত্তর দেওয়া হয়।',
   telegramLink: 'https://t.me/',
 };
 

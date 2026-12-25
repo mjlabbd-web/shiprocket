@@ -11,15 +11,21 @@ interface NavigationProps {
  */
 export function DesktopTopNav({ currentPage, onNavigate }: NavigationProps) {
   const navItems: { id: AppPage; label: string }[] = [
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'invest', label: 'Invest' },
-    { id: 'recharge', label: 'Deposit' },
-    { id: 'team', label: 'Team' },
-    { id: 'profile', label: 'Profile' },
+    { id: 'dashboard', label: 'হোম' },
+    { id: 'invest', label: 'ইনভেস্ট' },
+    { id: 'recharge', label: 'ডিপোজিট' },
+    { id: 'team', label: 'টিম' },
+    { id: 'profile', label: 'প্রোফাইল' },
   ];
 
   const isNavActive = (id: AppPage) =>
-    currentPage === id || (id === 'invest' && currentPage === 'active-products');
+    currentPage === id ||
+    (id === 'invest' && currentPage === 'active-products') ||
+    (id === 'profile' &&
+      (currentPage === 'history' ||
+        currentPage === 'deposit-history' ||
+        currentPage === 'withdraw-history' ||
+        currentPage === 'bonus-history'));
 
   return (
     <header className="hidden md:flex sticky top-0 z-40 items-center justify-between gap-8 px-8 h-[68px] bg-white/95 backdrop-blur-md border-b border-slate-200/80">
@@ -37,7 +43,7 @@ export function DesktopTopNav({ currentPage, onNavigate }: NavigationProps) {
         <span>shiprocket</span>
       </button>
 
-      <nav className="flex items-center gap-7 text-[14px] font-semibold">
+      <nav className="flex items-center gap-7 text-[15px] font-semibold">
         {navItems.map((item) => (
           <button
             key={item.id}
@@ -61,10 +67,10 @@ export function DesktopTopNav({ currentPage, onNavigate }: NavigationProps) {
         <button
           type="button"
           onClick={() => onNavigate('auth')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#2160E8] hover:bg-[#1952CC] text-white text-[13px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#2160E8] hover:bg-[#1952CC] text-white text-[13.5px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
         >
           <LogIn className="w-4 h-4" />
-          <span>Sign In</span>
+          <span>লগইন</span>
         </button>
       </div>
     </header>
@@ -72,19 +78,23 @@ export function DesktopTopNav({ currentPage, onNavigate }: NavigationProps) {
 }
 
 /**
- * Mobile fixed bottom navigation dock matching the exact screenshot:
- * Dashboard | Invest | [Elevated Blue Wallet Icon] | Team | Profile
+ * Mobile fixed bottom navigation dock
  */
 export function MobileBottomNav({ currentPage, onNavigate }: NavigationProps) {
   const isDashboard = currentPage === 'dashboard';
   const isInvest = currentPage === 'invest' || currentPage === 'active-products';
   const isRecharge = currentPage === 'recharge' || currentPage === 'withdraw';
   const isTeam = currentPage === 'team';
-  const isProfile = currentPage === 'profile' || currentPage === 'history';
+  const isProfile =
+    currentPage === 'profile' ||
+    currentPage === 'history' ||
+    currentPage === 'deposit-history' ||
+    currentPage === 'withdraw-history' ||
+    currentPage === 'bonus-history';
 
   return (
     <nav
-      aria-label="Primary navigation"
+      aria-label="প্রধান মেনু"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white rounded-t-[20px] shadow-nav-dock border-t border-slate-100 pb-safe"
     >
       <div className="grid grid-cols-5 items-end h-[66px] px-1">
@@ -96,8 +106,8 @@ export function MobileBottomNav({ currentPage, onNavigate }: NavigationProps) {
           }`}
         >
           <Home className="w-[22px] h-[22px]" strokeWidth={isDashboard ? 2.4 : 1.9} />
-          <span className={`text-[11px] leading-none whitespace-nowrap ${isDashboard ? 'font-bold' : 'font-medium'}`}>
-            Dashboard
+          <span className={`text-[11.5px] leading-none whitespace-nowrap ${isDashboard ? 'font-bold' : 'font-medium'}`}>
+            হোম
           </span>
         </button>
 
@@ -109,8 +119,8 @@ export function MobileBottomNav({ currentPage, onNavigate }: NavigationProps) {
           }`}
         >
           <Star className="w-[22px] h-[22px]" strokeWidth={isInvest ? 2.4 : 1.9} />
-          <span className={`text-[11px] leading-none whitespace-nowrap ${isInvest ? 'font-bold' : 'font-medium'}`}>
-            Invest
+          <span className={`text-[11.5px] leading-none whitespace-nowrap ${isInvest ? 'font-bold' : 'font-medium'}`}>
+            ইনভেস্ট
           </span>
         </button>
 
@@ -119,7 +129,7 @@ export function MobileBottomNav({ currentPage, onNavigate }: NavigationProps) {
           <button
             type="button"
             onClick={() => onNavigate('recharge')}
-            aria-label="Deposit or Recharge"
+            aria-label="ডিপোজিট"
             className={`-mt-4 w-[54px] h-[54px] rounded-[16px] flex items-center justify-center text-white border-[4px] border-[#F4F7FC] shadow-[0_8px_20px_rgba(36,107,253,0.42)] transition-transform active:scale-95 cursor-pointer ${
               isRecharge ? 'bg-[#174EDB]' : 'bg-[#246BFD]'
             }`}
@@ -136,8 +146,8 @@ export function MobileBottomNav({ currentPage, onNavigate }: NavigationProps) {
           }`}
         >
           <Users className="w-[22px] h-[22px]" strokeWidth={isTeam ? 2.4 : 1.9} />
-          <span className={`text-[11px] leading-none whitespace-nowrap ${isTeam ? 'font-bold' : 'font-medium'}`}>
-            Team
+          <span className={`text-[11.5px] leading-none whitespace-nowrap ${isTeam ? 'font-bold' : 'font-medium'}`}>
+            টিম
           </span>
         </button>
 
@@ -149,8 +159,8 @@ export function MobileBottomNav({ currentPage, onNavigate }: NavigationProps) {
           }`}
         >
           <User className="w-[22px] h-[22px]" strokeWidth={isProfile ? 2.4 : 1.9} />
-          <span className={`text-[11px] leading-none whitespace-nowrap ${isProfile ? 'font-bold' : 'font-medium'}`}>
-            Profile
+          <span className={`text-[11.5px] leading-none whitespace-nowrap ${isProfile ? 'font-bold' : 'font-medium'}`}>
+            প্রোফাইল
           </span>
         </button>
       </div>

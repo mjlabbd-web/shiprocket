@@ -34,15 +34,15 @@ export function SupportChatView({ messages, onBack, onSendMessage }: SupportChat
           className="inline-flex items-center gap-1.5 text-[15px] font-medium text-slate-800 hover:text-[#246BFD] cursor-pointer whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
+          <span>ফিরে যান</span>
         </button>
 
         <div className="flex items-center gap-2 min-w-0">
           <span className="w-7 h-7 rounded-full bg-[#246BFD] text-white flex items-center justify-center shrink-0">
             <Headphones className="w-4 h-4" />
           </span>
-          <span className="text-[16px] font-semibold text-slate-900 truncate">
-            Customer Service
+          <span className="text-[16px] font-bold text-slate-900 truncate">
+            কাস্টমার সার্ভিস
           </span>
         </div>
 
@@ -51,8 +51,8 @@ export function SupportChatView({ messages, onBack, onSendMessage }: SupportChat
 
       {/* Chat Messages */}
       <div className="flex-1 px-4 py-4 max-w-2xl w-full mx-auto space-y-3 overflow-y-auto">
-        <div className="bg-white rounded-[16px] p-4 text-center shadow-card-soft text-[13px] text-slate-500">
-          Send a message below. Our support team replies directly from the admin panel in real time.
+        <div className="bg-white rounded-[16px] p-4 text-center shadow-card-soft text-[13.5px] text-slate-500">
+          নিচে আপনার মেসেজ লিখুন। আমাদের সাপোর্ট টিম সরাসরি রিপ্লাই দেবে।
         </div>
 
         {messages.map((msg) => {
@@ -71,8 +71,8 @@ export function SupportChatView({ messages, onBack, onSendMessage }: SupportChat
               >
                 {msg.text}
               </div>
-              <span className="mt-1 px-1 text-[11px] text-slate-400">
-                {isUser ? 'You' : 'Customer Service'} · {msg.createdAt}
+              <span className="mt-1 px-1 text-[11px] text-slate-400 tabular-nums">
+                {isUser ? 'আপনি' : 'কাস্টমার সার্ভিস'} · {msg.createdAt}
               </span>
             </div>
           );
@@ -90,13 +90,13 @@ export function SupportChatView({ messages, onBack, onSendMessage }: SupportChat
             type="text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Write your message..."
+            placeholder="আপনার মেসেজ লিখুন..."
             className="flex-1 h-11 rounded-[12px] bg-[#F3F6FA] px-4 text-[14px] text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-[#246BFD]/30"
           />
           <button
             type="submit"
             disabled={!text.trim()}
-            aria-label="Send message"
+            aria-label="মেসেজ পাঠান"
             className="w-11 h-11 rounded-[12px] bg-[#246BFD] hover:bg-[#1A58DB] disabled:bg-slate-200 disabled:text-slate-400 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <Send className="w-4 h-4" />

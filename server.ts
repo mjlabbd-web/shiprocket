@@ -812,19 +812,32 @@ async function startServer() {
     } else if (action === 'sendMessage') {
       const text = String(req.body?.text || '').trim().slice(0, 1000);
       if (!text) return res.status(400).json({ error: 'Message cannot be empty.' });
+      const nowMs = Date.now();
+      const hasPriorUserMsg = store.chatMessages.some(
+        (m: AnyRecord) => m.userId === user.userId && m.sender === 'user'
+      );
+      const userMsg = {
+        id: `msg-${nowMs}-${Math.random().toString(36).slice(2, 5)}`,
+        userId: user.userId,
+        userPhone: user.phone,
+        sender: 'user',
+        text,
+        createdAt: formatTimestamp(),
+      };
+      const newMessages = [userMsg];
+      if (!hasPriorUserMsg) {
+        newMessages.push({
+          id: `msg-auto-${nowMs + 1}-${Math.random().toString(36).slice(2, 5)}`,
+          userId: user.userId,
+          userPhone: user.phone,
+          sender: 'admin',
+          text: 'হেলো প্রিয় সদস্য আপনাকে shiprocket apps এ স্বাগতম আমি আপনাকে কিভাবে সহায়তা করতে পারি',
+          createdAt: formatTimestamp(),
+        });
+      }
       nextStore = {
         ...store,
-        chatMessages: [
-          ...store.chatMessages,
-          {
-            id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            userId: user.userId,
-            userPhone: user.phone,
-            sender: 'user',
-            text,
-            createdAt: formatTimestamp(),
-          },
-        ],
+        chatMessages: [...store.chatMessages, ...newMessages],
       };
     } else {
       return res.status(400).json({ error: 'Unknown action.' });

@@ -49,7 +49,7 @@ export function QuickModals({
   onSpinWin,
   inviteCode,
   telegramLink = 'https://t.me/',
-  siteNotice = 'Welcome to shiprocket! Registration bonus ৳200 added for new accounts.',
+  siteNotice = 'shiprocket এ স্বাগতম! নতুন অ্যাকাউন্টে ৳200 রেজিস্ট্রেশন বোনাস যুক্ত করা হয়েছে।',
 }: QuickModalsProps) {
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
@@ -77,8 +77,8 @@ export function QuickModals({
       onSpinWin(prize.value);
       setSpinResult(
         prize.value > 0
-          ? `You won ৳${prize.value.toFixed(2)}! Added to your balance.`
-          : 'Better luck tomorrow!'
+          ? `আপনি ৳${prize.value.toFixed(2)} জিতেছেন! ব্যালেন্সে যুক্ত হয়েছে।`
+          : 'আজ ভাগ্য সহায় হয়নি, আগামীকাল আবার চেষ্টা করুন!'
       );
     }, 3200);
   };
@@ -113,16 +113,16 @@ export function QuickModals({
                   <Calendar className="w-5 h-5" />
                 </span>
                 <div>
-                  <h3 className="text-[17px] font-bold text-slate-900">Daily Check-in</h3>
+                  <h3 className="text-[17px] font-bold text-slate-900">ডেইলি চেক-ইন</h3>
                   <p className="text-[12px] text-slate-400">
-                    9-day streak · Missed day resets bonus
+                    9 দিনের ধারাবাহিকতা · একদিন বাদ গেলে রিসেট হবে
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label="বন্ধ করুন"
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -144,7 +144,7 @@ export function QuickModals({
                           : 'bg-[#F8FAFC] border-slate-100 text-slate-600'
                     }`}
                   >
-                    <div className="text-[11px] font-medium opacity-80">Day {item.day}</div>
+                    <div className="text-[11px] font-medium opacity-80">দিন {item.day}</div>
                     <div className="mt-1 text-[15px] font-bold tabular-nums">
                       {done ? <Check className="w-4 h-4 mx-auto" /> : `+৳${item.reward}`}
                     </div>
@@ -166,12 +166,12 @@ export function QuickModals({
               className="w-full h-12 rounded-[12px] bg-[#246BFD] hover:bg-[#1A58DB] disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold cursor-pointer disabled:cursor-not-allowed"
             >
               {hasCheckedInToday
-                ? 'Already claimed today · Come back tomorrow'
+                ? 'আজকের বোনাস নেওয়া হয়েছে · আগামীকাল আসুন'
                 : nextDay > CHECK_IN_REWARDS.length
-                  ? '9-day streak completed'
+                  ? '9 দিনের বোনাস সম্পন্ন হয়েছে'
                   : claimingCheckIn
-                    ? 'Claiming...'
-                    : `Claim Day ${nextDay} Reward (+৳${CHECK_IN_REWARDS[nextDay - 1].reward})`}
+                    ? 'সংগ্রহ করা হচ্ছে...'
+                    : `দিন ${nextDay} এর বোনাস নিন (+৳${CHECK_IN_REWARDS[nextDay - 1].reward})`}
             </button>
           </div>
         )}
@@ -181,13 +181,13 @@ export function QuickModals({
           <div>
             <div className="flex items-center justify-between mb-5">
               <div>
-                <h3 className="text-[18px] font-bold text-slate-900">Daily Tasks</h3>
-                <p className="text-[12px] text-slate-400">Complete tasks one by one</p>
+                <h3 className="text-[18px] font-bold text-slate-900">দৈনিক টাস্ক</h3>
+                <p className="text-[12px] text-slate-400">একটি একটি করে টাস্ক সম্পন্ন করুন</p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label="বন্ধ করুন"
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -234,7 +234,7 @@ export function QuickModals({
                             : 'bg-slate-200 text-slate-500 cursor-not-allowed'
                       }`}
                     >
-                      {isClaimed ? 'Claimed' : isReady ? `Claim ৳${task.reward}` : `৳${task.reward}`}
+                      {isClaimed ? 'নেওয়া হয়েছে' : isReady ? `নিন ৳${task.reward}` : `৳${task.reward}`}
                     </button>
                   </div>
                 );
@@ -246,7 +246,7 @@ export function QuickModals({
               onClick={handleCopyInvite}
               className="w-full h-11 rounded-[12px] bg-[#F4F7FC] hover:bg-slate-200/70 text-[#246BFD] font-semibold text-[14px] cursor-pointer"
             >
-              {copiedInvite ? 'Referral link copied!' : `Copy referral code: ${inviteCode}`}
+              {copiedInvite ? 'রেফারেল লিংক কপি হয়েছে!' : `রেফার কোড কপি করুন: ${inviteCode}`}
             </button>
           </div>
         )}
@@ -259,12 +259,12 @@ export function QuickModals({
                 <span className="w-8 h-8 rounded-[10px] bg-[#E9234B] text-white flex items-center justify-center">
                   <Gift className="w-4 h-4" />
                 </span>
-                <h3 className="text-[18px] font-bold text-slate-900">Spin Reward</h3>
+                <h3 className="text-[18px] font-bold text-slate-900">স্পিন বোনাস</h3>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label="বন্ধ করুন"
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -332,7 +332,7 @@ export function QuickModals({
               onClick={handleSpin}
               className="w-full h-12 rounded-[12px] bg-[#E9234B] hover:bg-[#D11D41] disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold cursor-pointer disabled:cursor-not-allowed"
             >
-              {isSpinning ? 'Spinning...' : hasSpunToday ? 'Come back tomorrow' : 'Spin Now'}
+              {isSpinning ? 'ঘুরছে...' : hasSpunToday ? 'আগামীকাল আবার চেষ্টা করুন' : 'এখনই স্পিন করুন'}
             </button>
           </div>
         )}
@@ -344,7 +344,7 @@ export function QuickModals({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label="বন্ধ করুন"
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -353,9 +353,9 @@ export function QuickModals({
             <div className="w-16 h-16 rounded-[20px] bg-[#1391E3] text-white flex items-center justify-center mx-auto mb-4 shadow-lg">
               <Send className="w-8 h-8 -translate-x-0.5 translate-y-0.5" />
             </div>
-            <h3 className="text-[19px] font-bold text-slate-900">Official Channel</h3>
+            <h3 className="text-[19px] font-bold text-slate-900">অফিসিয়াল চ্যানেল</h3>
             <p className="mt-2 text-[14px] text-slate-500 leading-relaxed">
-              Stay updated with announcements, bonus events, and platform updates on Telegram.
+              সকল ঘোষণা, বোনাস ইভেন্ট এবং প্ল্যাটফর্মের আপডেট পেতে আমাদের টেলিগ্রাম চ্যানেলে যুক্ত হোন।
             </p>
             <div className="mt-3 text-[12.5px] text-[#1391E3] font-medium break-all">
               {telegramLink}
@@ -365,7 +365,7 @@ export function QuickModals({
               onClick={onClose}
               className="mt-5 w-full h-11 rounded-[12px] bg-[#1391E3] hover:bg-[#0F7EC7] text-white font-semibold cursor-pointer"
             >
-              Done
+              সম্পন্ন
             </button>
           </div>
         )}
@@ -376,12 +376,12 @@ export function QuickModals({
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Bell className="w-5 h-5 text-[#246BFD]" />
-                <h3 className="text-[18px] font-bold text-slate-900">Notifications</h3>
+                <h3 className="text-[18px] font-bold text-slate-900">নোটিফিকেশন</h3>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label="বন্ধ করুন"
                 className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -390,13 +390,13 @@ export function QuickModals({
 
             <div className="space-y-3">
               <div className="rounded-[14px] bg-[#F4F7FC] p-3.5">
-                <div className="text-[14px] font-semibold text-slate-900">Announcement</div>
+                <div className="text-[14px] font-semibold text-slate-900">ঘোষণা</div>
                 <div className="text-[12.5px] text-slate-500 mt-1">{siteNotice}</div>
               </div>
               <div className="rounded-[14px] bg-[#F4F7FC] p-3.5">
-                <div className="text-[14px] font-semibold text-slate-900">Daily Check-in</div>
+                <div className="text-[14px] font-semibold text-slate-900">ডেইলি চেক-ইন</div>
                 <div className="text-[12.5px] text-slate-500 mt-1">
-                  Claim up to ৳20 on Day 9 by logging in every day without missing.
+                  প্রতিদিন নিয়মিত লগইন করে 9তম দিনে সর্বোচ্চ ৳20 পর্যন্ত বোনাস সংগ্রহ করুন।
                 </div>
               </div>
             </div>

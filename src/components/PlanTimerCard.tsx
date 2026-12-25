@@ -47,7 +47,7 @@ export function PlanTimerCard({ investment, onCycleComplete }: PlanTimerCardProp
       <div className="mt-3 rounded-[14px] bg-gradient-to-r from-[#064E3B] to-[#047857] text-white px-4 py-3 flex items-center justify-between gap-2 shadow-sm">
         <div className="flex items-center gap-2 text-[12.5px] font-semibold">
           <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-          <span>Plan Completed ({investment.cycleDays}/{investment.cycleDays} Days)</span>
+          <span>প্ল্যান সম্পন্ন ({investment.cycleDays}/{investment.cycleDays} দিন)</span>
         </div>
         <span className="text-[12px] font-bold text-emerald-200 tabular-nums">
           +৳{(investment.dailyIncome * investment.cycleDays).toFixed(2)}
@@ -64,12 +64,12 @@ export function PlanTimerCard({ investment, onCycleComplete }: PlanTimerCardProp
             <Clock className="w-3.5 h-3.5 text-amber-300" />
           </span>
           <div className="min-w-0">
-            <div className="flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wider text-amber-200">
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-200">
               <Sparkles className="w-3 h-3 shrink-0" />
-              <span className="truncate">Active Plan · Next Payout</span>
+              <span className="truncate">চালু প্ল্যান · পরবর্তী আয়</span>
             </div>
             <div className="text-[11.5px] text-white/75 tabular-nums truncate">
-              Day {Math.min(investment.daysElapsed + 1, investment.cycleDays)} of {investment.cycleDays} · +৳{investment.dailyIncome.toFixed(2)}
+              দিন {Math.min(investment.daysElapsed + 1, investment.cycleDays)} / {investment.cycleDays} · +৳{investment.dailyIncome.toFixed(2)}
             </div>
           </div>
         </div>
@@ -78,8 +78,8 @@ export function PlanTimerCard({ investment, onCycleComplete }: PlanTimerCardProp
           <div className="text-[15px] font-extrabold tracking-wider text-amber-300 tabular-nums leading-none">
             {formatCountdown(remainingMs)}
           </div>
-          <div className="text-[9px] uppercase tracking-wider text-white/65 mt-0.5 text-center">
-            24h Timer
+          <div className="text-[9.5px] text-white/70 mt-0.5 text-center tabular-nums">
+            24 ঘণ্টা টাইমার
           </div>
         </div>
       </div>

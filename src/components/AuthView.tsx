@@ -30,15 +30,15 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
     e.preventDefault();
     const cleaned = phone.replace(/\D/g, '');
     if (cleaned.length < 7) {
-      setError('Please enter a valid mobile number.');
+      setError('সঠিক মোবাইল নম্বর লিখুন।');
       return;
     }
     if (password.length < 4) {
-      setError('Password must be at least 4 characters.');
+      setError('পাসওয়ার্ড কমপক্ষে 4 অক্ষরের হতে হবে।');
       return;
     }
     if (mode === 'signup' && password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError('দুইটি পাসওয়ার্ড মেলেনি।');
       return;
     }
     setError(null);
@@ -46,7 +46,7 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
     try {
       await onAuth(mode, cleaned, password, inviteCode.trim().toUpperCase() || undefined);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to continue. Please try again.');
+      setError(err instanceof Error ? err.message : 'চালিয়ে যাওয়া যায়নি। আবার চেষ্টা করুন।');
     } finally {
       setSubmitting(false);
     }
@@ -59,7 +59,7 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
           <button
             type="button"
             onClick={onBack}
-            aria-label="Back to dashboard"
+            aria-label="হোমে ফিরে যান"
             className="absolute left-5 top-6 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5 text-white" />
@@ -81,10 +81,10 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
             </div>
           </div>
           <h1 className="text-[32px] sm:text-[36px] font-bold tracking-tight leading-tight">
-            Hello !
+            হ্যালো!
           </h1>
           <p className="mt-1.5 text-[18px] font-medium text-white/95">
-            {mode === 'signup' ? 'Create your account' : 'Welcome back'}
+            {mode === 'signup' ? 'আপনার নতুন অ্যাকাউন্ট তৈরি করুন' : 'আবারও স্বাগতম'}
           </p>
         </div>
       </div>
@@ -102,7 +102,7 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                 mode === 'signin' ? 'text-[#3A7BF8]' : 'text-slate-500 hover:text-slate-700'
               }`}
             >
-              Sign In
+              লগইন
               {mode === 'signin' && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[72px] h-[3px] rounded-full bg-[#3A7BF8]" />
               )}
@@ -117,7 +117,7 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                 mode === 'signup' ? 'text-[#3A7BF8]' : 'text-slate-500 hover:text-slate-700'
               }`}
             >
-              Sign Up
+              রেজিস্ট্রেশন
               {mode === 'signup' && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[72px] h-[3px] rounded-full bg-[#3A7BF8]" />
               )}
@@ -130,10 +130,10 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                 htmlFor="auth-phone"
                 className="block text-[14px] font-medium text-slate-400 mb-2.5"
               >
-                Mobile Number
+                মোবাইল নম্বর
               </label>
               <div className="flex items-center gap-3 border-b border-slate-200 focus-within:border-[#3A7BF8] pb-2.5 transition-colors">
-                <span className="text-[15px] font-semibold text-[#3A7BF8] shrink-0 select-none">
+                <span className="text-[15px] font-semibold text-[#3A7BF8] shrink-0 select-none tabular-nums">
                   +880
                 </span>
                 <input
@@ -142,8 +142,8 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                   inputMode="numeric"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Enter your mobile number"
-                  className="w-full text-[15px] text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+                  placeholder="আপনার মোবাইল নম্বর লিখুন"
+                  className="w-full text-[15px] text-slate-900 placeholder:text-slate-400 bg-transparent outline-none tabular-nums"
                 />
               </div>
             </div>
@@ -153,7 +153,7 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                 htmlFor="auth-password"
                 className="block text-[14px] font-medium text-slate-400 mb-2.5"
               >
-                Password
+                পাসওয়ার্ড
               </label>
               <div className="flex items-center gap-2 border-b border-slate-200 focus-within:border-[#3A7BF8] pb-2.5 transition-colors">
                 <input
@@ -161,13 +161,13 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder="আপনার পাসওয়ার্ড লিখুন"
                   className="w-full text-[15px] text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'}
                   className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -182,7 +182,7 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                     htmlFor="auth-confirm-password"
                     className="block text-[14px] font-medium text-slate-400 mb-2.5"
                   >
-                    Confirm Password
+                    পাসওয়ার্ড নিশ্চিত করুন
                   </label>
                   <div className="flex items-center border-b border-slate-200 focus-within:border-[#3A7BF8] pb-2.5 transition-colors">
                     <input
@@ -190,7 +190,7 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Re-enter your password"
+                      placeholder="পুনরায় পাসওয়ার্ড লিখুন"
                       className="w-full text-[15px] text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
                     />
                   </div>
@@ -201,7 +201,7 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                     htmlFor="auth-invite"
                     className="block text-[14px] font-medium text-slate-400 mb-2.5"
                   >
-                    Invitation Code (Optional)
+                    রেফার কোড (ঐচ্ছিক)
                   </label>
                   <div className="flex items-center border-b border-slate-200 focus-within:border-[#3A7BF8] pb-2.5 transition-colors">
                     <input
@@ -209,7 +209,7 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                       type="text"
                       value={inviteCode}
                       onChange={(e) => setInviteCode(e.target.value)}
-                      placeholder="Enter invitation code"
+                      placeholder="রেফার কোড লিখুন"
                       className="w-full text-[15px] text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
                     />
                   </div>
@@ -230,16 +230,16 @@ export function AuthView({ onAuth, onBack }: AuthViewProps) {
                 className="w-full h-[50px] rounded-[12px] bg-[#3E7BFA] hover:bg-[#2F6CEE] disabled:opacity-60 active:scale-[0.99] text-white text-[17px] font-semibold transition-all shadow-[0_8px_20px_rgba(62,123,250,0.28)] cursor-pointer"
               >
                 {submitting
-                  ? 'Please wait...'
+                  ? 'অনুগ্রহ করে অপেক্ষা করুন...'
                   : mode === 'signin'
-                    ? 'Login'
-                    : 'Register (+৳200 Bonus)'}
+                    ? 'লগইন করুন'
+                    : 'রেজিস্ট্রেশন করুন (+৳200 বোনাস)'}
               </button>
             </div>
           </form>
 
-          <p className="mt-6 text-center text-[12px] text-slate-400">
-            New accounts automatically receive ৳200 registration bonus
+          <p className="mt-6 text-center text-[12.5px] text-slate-400">
+            নতুন অ্যাকাউন্ট খুললেই সাথে সাথে ৳200 রেজিস্ট্রেশন বোনাস পাবেন
           </p>
         </div>
       </div>
