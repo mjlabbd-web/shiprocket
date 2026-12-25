@@ -3,15 +3,14 @@ import {
   Calendar,
   ChevronRight,
   Clock,
-  CreditCard,
   Gift,
   Headphones,
   LogOut,
   PackageCheck,
   ReceiptText,
-  Users,
 } from 'lucide-react';
 import { PlanTimerCard } from './PlanTimerCard';
+import { getPlanImage } from '../data/plans';
 import type { ActiveInvestment, AppPage, TransactionRecord } from '../types';
 
 interface ProfileViewProps {
@@ -52,13 +51,6 @@ export function ProfileView({
       action: () => onNavigate('active-products'),
     },
     {
-      label: 'Recharge Balance',
-      sub: 'Add funds (demo)',
-      icon: CreditCard,
-      color: 'bg-[#0EA5E9]',
-      action: () => onNavigate('recharge'),
-    },
-    {
       label: 'Transaction History',
       sub: 'Deposits, plans & bonuses',
       icon: ReceiptText,
@@ -78,13 +70,6 @@ export function ProfileView({
       icon: Gift,
       color: 'bg-[#E9234B]',
       action: () => onOpenModal('spin'),
-    },
-    {
-      label: 'Team & Referrals',
-      sub: 'Level 1 (20%) · Level 2 (3%) · Level 3 (1%)',
-      icon: Users,
-      color: 'bg-[#8B3DFF]',
-      action: () => onNavigate('team'),
     },
     {
       label: 'Customer Support',
@@ -123,7 +108,7 @@ export function ProfileView({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-white/15 hover:bg-white/25 border border-white/20 text-[13px] font-semibold transition-colors cursor-pointer shrink-0"
           >
             <LogOut className="w-4 h-4" />
-            <span>Sign In</span>
+            <span>Sign Out</span>
           </button>
         </div>
 
@@ -225,12 +210,23 @@ export function ActiveProductsView({
                 key={inv.id}
                 className="relative bg-white rounded-[20px] p-5 shadow-card-soft overflow-hidden"
               >
-                <div className="absolute top-0 right-0 bg-gradient-to-r from-[#22B8CF] to-[#2B82F6] text-white text-[12px] font-bold px-4 py-1 rounded-bl-[12px]">
+                <div className="absolute top-0 right-0 z-10 bg-gradient-to-r from-[#22B8CF] to-[#2B82F6] text-white text-[12px] font-bold px-4 py-1 rounded-bl-[12px]">
                   {inv.vip}
                 </div>
-                <h2 className="text-[17px] font-bold text-slate-900">{inv.name}</h2>
-                <div className="text-[15px] font-semibold text-[#246BFD] tabular-nums mt-0.5">
-                  ৳{inv.price.toFixed(2)}
+                <div className="relative h-36 -mx-5 -mt-5 mb-3 overflow-hidden bg-[#0A2D7C]">
+                  <img
+                    src={getPlanImage(inv.planId, inv.vip)}
+                    alt={`${inv.name} cargo fleet`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+                  <div className="absolute bottom-2.5 left-4 right-4 flex items-end justify-between gap-2 text-white">
+                    <h2 className="text-[17px] font-bold drop-shadow truncate">{inv.name}</h2>
+                    <div className="text-[16px] font-extrabold tabular-nums drop-shadow shrink-0">
+                      ৳{inv.price.toFixed(2)}
+                    </div>
+                  </div>
                 </div>
                 <div className="mt-3 rounded-[12px] bg-[#F6F8FC] p-3.5 grid grid-cols-3 gap-2 text-center text-[13px]">
                   <div>
@@ -311,7 +307,17 @@ export function HistoryView({ transactions, onBack }: HistoryViewProps) {
                     >
                       {isCredit ? '+' : '-'}৳{Math.abs(tx.amount).toFixed(2)}
                     </div>
-                    <div className="text-[11.5px] text-slate-400">{tx.status}</div>
+                    <span
+                      className={`inline-block mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                        tx.status === 'Rejected'
+                          ? 'bg-rose-50 text-rose-600'
+                          : tx.status === 'Approved' || tx.status === 'Completed'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-amber-50 text-amber-700'
+                      }`}
+                    >
+                      {tx.status}
+                    </span>
                   </div>
                 </div>
               );

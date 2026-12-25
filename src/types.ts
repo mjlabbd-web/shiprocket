@@ -18,8 +18,9 @@ export interface TransactionRecord {
   title: string;
   amount: number;
   method?: string;
-  status: 'Completed' | 'Processing';
+  status: 'Completed' | 'Processing' | 'Pending' | 'Approved' | 'Rejected';
   createdAt: string;
+  refId?: string;
 }
 
 export interface InvestmentPlan {
@@ -30,6 +31,7 @@ export interface InvestmentPlan {
   dailyIncome: number;
   totalRevenue: number;
   cycleDays: number;
+  image?: string;
 }
 
 export interface ActiveInvestment {

@@ -51,7 +51,13 @@ import type {
 
 const SYNC_CHANNEL = 'shiprocket_live_ping_v4';
 
-const getTodayKey = () => new Date().toISOString().slice(0, 10);
+const getTodayKey = () =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dhaka',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 
 const getDayDiff = (fromDateStr: string, toDateStr: string): number => {
   const from = new Date(`${fromDateStr}T00:00:00Z`).getTime();

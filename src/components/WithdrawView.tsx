@@ -313,8 +313,21 @@ export function WithdrawView({
                       <div className="font-semibold text-slate-800 truncate">
                         {maskPhone(item.userPhone)}
                       </div>
-                      <div className="text-[11.5px] text-slate-400">
-                        {item.method} · {item.status}
+                      <div className="text-[11.5px] text-slate-400 flex items-center gap-1.5 flex-wrap mt-0.5">
+                        <span>{item.method}</span>
+                        <span>·</span>
+                        <span
+                          className={`font-semibold ${
+                            item.status === 'Approved'
+                              ? 'text-emerald-600'
+                              : item.status === 'Rejected'
+                                ? 'text-rose-600'
+                                : 'text-amber-600'
+                          }`}
+                        >
+                          {item.status}
+                        </span>
+                        {item.createdAt && <span>· {item.createdAt}</span>}
                       </div>
                     </div>
                     <span className="font-bold text-[#246BFD] tabular-nums shrink-0">

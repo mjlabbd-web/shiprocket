@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
-import { DraxPlanLogo } from './BrandArtwork';
 import { PlanTimerCard } from './PlanTimerCard';
-import { INVESTMENT_PLANS } from '../data/plans';
+import { getPlanImage, INVESTMENT_PLANS } from '../data/plans';
 import type { ActiveInvestment, InvestmentPlan } from '../types';
 
 interface InvestViewProps {
@@ -92,23 +91,27 @@ export function InvestView({
             className="relative bg-white rounded-[20px] p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] overflow-hidden flex flex-col justify-between"
           >
             {/* Corner VIP ribbon badge */}
-            <div className="absolute top-0 right-0 bg-gradient-to-r from-[#22B8CF] to-[#2B82F6] text-white text-[12px] font-bold px-4 py-1.5 rounded-bl-[14px] tracking-wide">
+            <div className="absolute top-0 right-0 z-10 bg-gradient-to-r from-[#22B8CF] to-[#2B82F6] text-white text-[12px] font-bold px-4 py-1.5 rounded-bl-[14px] tracking-wide">
               {plan.vip}
             </div>
 
             <div>
-              {/* Logo + Plan Name + Price */}
-              <div className="flex items-center gap-3 pt-1">
-                <DraxPlanLogo />
-                <div className="min-w-0 flex-1 pr-10">
-                  <h2 className="text-[18px] font-semibold text-slate-900 leading-snug truncate">
+              {/* Real Ship / Airplane photo banner */}
+              <div className="relative h-40 -mx-5 -mt-5 mb-4 overflow-hidden bg-[#0A2D7C]">
+                <img
+                  src={plan.image || getPlanImage(plan.id, plan.vip)}
+                  alt={`${plan.name} cargo fleet`}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+                <div className="absolute bottom-2.5 left-4 right-4 flex items-end justify-between gap-2 text-white">
+                  <h2 className="text-[17px] font-bold leading-snug drop-shadow truncate">
                     {plan.name}
                   </h2>
-                  <div className="mt-1 pt-1 border-t border-dashed border-slate-200 inline-block">
-                    <span className="text-[19px] font-bold text-[#1D5AE0] tabular-nums">
-                      ৳{plan.price.toFixed(2)}
-                    </span>
-                  </div>
+                  <span className="text-[18px] font-extrabold tabular-nums drop-shadow shrink-0">
+                    ৳{plan.price.toFixed(2)}
+                  </span>
                 </div>
               </div>
 

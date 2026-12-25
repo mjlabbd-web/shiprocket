@@ -10,12 +10,30 @@ const TABLE_NAME = 'shiprocket_store';
 const ROW_ID = 'main';
 const REGISTRATION_BONUS = 200;
 
+const PLAN_IMAGES = {
+  'vip1-becss': '/src/assets/images/plan_vip1_ship_1798159209248.jpg',
+  'vip2-biomass': '/src/assets/images/plan_vip2_jet_1798159211203.jpg',
+  'vip3-hydro': '/src/assets/images/plan_vip3_vessel_1798159211229.jpg',
+  'vip4-solar': '/src/assets/images/plan_vip4_aircargo_1798159211256.jpg',
+  'vip5-wind': '/src/assets/images/plan_vip5_fleet_1798159210501.jpg',
+};
+
+const getPlanImage = (planId, vip) => {
+  if (PLAN_IMAGES[planId]) return PLAN_IMAGES[planId];
+  const v = String(vip || '').toUpperCase();
+  if (v.includes('2')) return PLAN_IMAGES['vip2-biomass'];
+  if (v.includes('3')) return PLAN_IMAGES['vip3-hydro'];
+  if (v.includes('4')) return PLAN_IMAGES['vip4-solar'];
+  if (v.includes('5')) return PLAN_IMAGES['vip5-wind'];
+  return PLAN_IMAGES['vip1-becss'];
+};
+
 const DEFAULT_PLANS = [
-  { id: 'vip1-becss', vip: 'VIP1', name: 'BECSS', price: 400, dailyIncome: 35, totalRevenue: 770, cycleDays: 22 },
-  { id: 'vip2-biomass', vip: 'VIP2', name: 'Biomass', price: 700, dailyIncome: 50, totalRevenue: 1250, cycleDays: 25 },
-  { id: 'vip3-hydro', vip: 'VIP3', name: 'Storage Hydropower', price: 1200, dailyIncome: 95, totalRevenue: 2660, cycleDays: 28 },
-  { id: 'vip4-solar', vip: 'VIP4', name: 'Solar Thermal', price: 2500, dailyIncome: 210, totalRevenue: 6300, cycleDays: 30 },
-  { id: 'vip5-wind', vip: 'VIP5', name: 'Offshore Wind', price: 5000, dailyIncome: 460, totalRevenue: 16100, cycleDays: 35 },
+  { id: 'vip1-becss', vip: 'VIP1', name: 'BECSS', price: 400, dailyIncome: 35, totalRevenue: 770, cycleDays: 22, image: PLAN_IMAGES['vip1-becss'] },
+  { id: 'vip2-biomass', vip: 'VIP2', name: 'Biomass', price: 700, dailyIncome: 50, totalRevenue: 1250, cycleDays: 25, image: PLAN_IMAGES['vip2-biomass'] },
+  { id: 'vip3-hydro', vip: 'VIP3', name: 'Storage Hydropower', price: 1200, dailyIncome: 95, totalRevenue: 2660, cycleDays: 28, image: PLAN_IMAGES['vip3-hydro'] },
+  { id: 'vip4-solar', vip: 'VIP4', name: 'Solar Thermal', price: 2500, dailyIncome: 210, totalRevenue: 6300, cycleDays: 30, image: PLAN_IMAGES['vip4-solar'] },
+  { id: 'vip5-wind', vip: 'VIP5', name: 'Offshore Wind', price: 5000, dailyIncome: 460, totalRevenue: 16100, cycleDays: 35, image: PLAN_IMAGES['vip5-wind'] },
 ];
 
 const CHECK_IN_REWARDS = [
@@ -45,7 +63,7 @@ const DEFAULT_DEPOSIT_METHODS = [
 ];
 
 const DEFAULT_SETTINGS = {
-  minDeposit: 300,
+  minDeposit: 450,
   minWithdraw: 10,
   level1Rate: 20,
   level2Rate: 3,
@@ -65,9 +83,23 @@ const encoder = new TextEncoder();
 let memoryStore = null;
 let ephemeralSigningKey = null;
 
-const getTodayKey = () => new Date().toISOString().slice(0, 10);
+const getTodayKey = () =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dhaka',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 const getDayDiff = (from, to) => Math.round((new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86400000);
-const formatTimestamp = () => new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const formatTimestamp = () =>
+  new Date().toLocaleString('en-US', {
+    timeZone: 'Asia/Dhaka',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
 
 function maskPhone(phone) {
   const digits = String(phone || '').replace(/\D/g, '');
@@ -200,17 +232,36 @@ function createDefaultStore() {
   };
 }
 
+function sanitizeDepositMethods(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, 20)
+    .map((m, idx) => ({
+      id: String(m?.id || `method-${idx + 1}`).trim().slice(0, 40),
+      name: String(m?.name || 'Wallet').trim().slice(0, 40),
+      number: String(m?.number || '').trim().slice(0, 80),
+      label: String(m?.label || `${m?.name || 'Wallet'} Number`).trim().slice(0, 80),
+      enabled: Boolean(m?.enabled !== false),
+    }))
+    .filter((m) => m.id && m.name);
+}
+
 function normalizeStore(raw) {
   const base = createDefaultStore();
   if (!raw || typeof raw !== 'object') return base;
+  const sanitizedMethods = sanitizeDepositMethods(raw.depositMethods);
+  const rawPlans = Array.isArray(raw.plans) && raw.plans.length > 0 ? raw.plans : DEFAULT_PLANS;
   return {
     activeUserId: typeof raw.activeUserId === 'string' ? raw.activeUserId : '',
     updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now(),
     users: Array.isArray(raw.users) ? raw.users : [],
     depositRequests: Array.isArray(raw.depositRequests) ? raw.depositRequests : [],
     withdrawRequests: Array.isArray(raw.withdrawRequests) ? raw.withdrawRequests : [],
-    depositMethods: Array.isArray(raw.depositMethods) && raw.depositMethods.length > 0 ? raw.depositMethods : DEFAULT_DEPOSIT_METHODS,
-    plans: Array.isArray(raw.plans) && raw.plans.length > 0 ? raw.plans : DEFAULT_PLANS,
+    depositMethods: sanitizedMethods.length > 0 ? sanitizedMethods : DEFAULT_DEPOSIT_METHODS,
+    plans: rawPlans.map((p) => ({
+      ...p,
+      image: typeof p?.image === 'string' && p.image.trim() ? p.image : getPlanImage(String(p?.id || ''), String(p?.vip || '')),
+    })),
     banners: Array.isArray(raw.banners) && raw.banners.length > 0 ? raw.banners : DEFAULT_BANNERS,
     chatMessages: Array.isArray(raw.chatMessages) ? raw.chatMessages : [],
     settings: { ...DEFAULT_SETTINGS, ...(raw.settings || {}) },
@@ -415,6 +466,30 @@ function addTransaction(user, tx) {
     },
     ...(user.transactions || []),
   ];
+}
+
+function updateTransactionByRef(user, refId, updates, fallbackTx) {
+  const txs = Array.isArray(user.transactions) ? user.transactions : [];
+  let found = false;
+  const next = txs.map((t) => {
+    if (t.refId === refId) {
+      found = true;
+      return { ...t, ...updates };
+    }
+    return t;
+  });
+  if (!found && fallbackTx) {
+    return [
+      {
+        ...fallbackTx,
+        refId,
+        id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        createdAt: formatTimestamp(),
+      },
+      ...next,
+    ];
+  }
+  return next;
 }
 
 function createNewUser(phone, userId, inviteCode, referredBy, passwordHash) {
@@ -648,7 +723,7 @@ export default {
           depositRequests: [req, ...store.depositRequests],
           users: store.users.map((u) =>
             u.userId === user.userId
-              ? { ...u, transactions: addTransaction(u, { type: 'deposit', title: `Recharge Request (${method})`, amount: req.amount, method, status: 'Processing' }) }
+              ? { ...u, transactions: addTransaction(u, { refId: req.id, type: 'deposit', title: `Recharge Request (${method})`, amount: req.amount, method, status: 'Pending' }) }
               : u
           ),
         };
@@ -688,7 +763,7 @@ export default {
               ? {
                   ...u,
                   balance: Number((u.balance - wd.amount).toFixed(2)),
-                  transactions: addTransaction(u, { type: 'withdraw', title: `Withdrawal Request (${wd.method})`, amount: -wd.amount, method: wd.method, status: 'Processing' }),
+                  transactions: addTransaction(u, { refId: wd.id, type: 'withdraw', title: `Withdrawal Request (${wd.method})`, amount: -wd.amount, method: wd.method, status: 'Pending' }),
                 }
               : u
           ),
@@ -939,7 +1014,12 @@ export default {
                 ...u,
                 hasApprovedDeposit: true,
                 balance: Number((u.balance + req.amount).toFixed(2)),
-                transactions: addTransaction(u, { type: 'deposit', title: 'Recharge Approved by Admin', amount: req.amount, method: req.method, status: 'Completed' }),
+                transactions: updateTransactionByRef(
+                  u,
+                  requestId,
+                  { status: 'Approved', title: 'Recharge Approved by Admin' },
+                  { type: 'deposit', title: 'Recharge Approved by Admin', amount: req.amount, method: req.method, status: 'Approved' }
+                ),
               };
             }
             if (l1 && u.userId === l1.userId && r1 > 0) {
@@ -983,9 +1063,24 @@ export default {
         };
       } else if (action === 'rejectDeposit') {
         const requestId = String(body?.requestId || '');
+        const req = store.depositRequests.find((r) => r.id === requestId);
+        if (!req || req.status !== 'Pending') return json({ error: 'Deposit request not pending.' }, 400);
         nextStore = {
           ...store,
-          depositRequests: store.depositRequests.map((r) => (r.id === requestId && r.status === 'Pending' ? { ...r, status: 'Rejected' } : r)),
+          depositRequests: store.depositRequests.map((r) => (r.id === requestId ? { ...r, status: 'Rejected' } : r)),
+          users: store.users.map((u) =>
+            u.userId === req.userId
+              ? {
+                  ...u,
+                  transactions: updateTransactionByRef(
+                    u,
+                    requestId,
+                    { status: 'Rejected', title: 'Recharge Rejected by Admin' },
+                    { type: 'deposit', title: 'Recharge Rejected by Admin', amount: req.amount, method: req.method, status: 'Rejected' }
+                  ),
+                }
+              : u
+          ),
         };
       } else if (action === 'approveWithdraw') {
         const requestId = String(body?.requestId || '');
@@ -996,7 +1091,15 @@ export default {
           withdrawRequests: store.withdrawRequests.map((r) => (r.id === requestId ? { ...r, status: 'Approved' } : r)),
           users: store.users.map((u) =>
             u.userId === req.userId
-              ? { ...u, transactions: addTransaction(u, { type: 'withdraw', title: 'Withdrawal Approved by Admin', amount: -req.amount, method: req.method, status: 'Completed' }) }
+              ? {
+                  ...u,
+                  transactions: updateTransactionByRef(
+                    u,
+                    requestId,
+                    { status: 'Approved', title: 'Withdrawal Approved by Admin' },
+                    { type: 'withdraw', title: 'Withdrawal Approved by Admin', amount: -req.amount, method: req.method, status: 'Approved' }
+                  ),
+                }
               : u
           ),
         };
@@ -1007,15 +1110,20 @@ export default {
         nextStore = {
           ...store,
           withdrawRequests: store.withdrawRequests.map((r) => (r.id === requestId ? { ...r, status: 'Rejected' } : r)),
-          users: store.users.map((u) =>
-            u.userId === req.userId
-              ? {
-                  ...u,
-                  balance: Number((u.balance + req.amount).toFixed(2)),
-                  transactions: addTransaction(u, { type: 'withdraw', title: 'Withdrawal Rejected (Refunded)', amount: req.amount, method: req.method, status: 'Completed' }),
-                }
-              : u
-          ),
+          users: store.users.map((u) => {
+            if (u.userId !== req.userId) return u;
+            const updatedTxs = updateTransactionByRef(
+              u,
+              requestId,
+              { status: 'Rejected', title: 'Withdrawal Rejected (Refunded)' },
+              { type: 'withdraw', title: 'Withdrawal Rejected (Refunded)', amount: req.amount, method: req.method, status: 'Rejected' }
+            );
+            return {
+              ...u,
+              balance: Number((u.balance + req.amount).toFixed(2)),
+              transactions: updatedTxs,
+            };
+          }),
         };
       } else if (action === 'adjustBalance') {
         const userId = String(body?.userId || '');
@@ -1054,7 +1162,9 @@ export default {
           ],
         };
       } else if (action === 'saveDepositMethods' && Array.isArray(body?.depositMethods)) {
-        nextStore = { ...store, depositMethods: body.depositMethods.slice(0, 20) };
+        const cleanMethods = sanitizeDepositMethods(body.depositMethods);
+        if (cleanMethods.length === 0) return json({ error: 'Keep at least one valid deposit method.' }, 400);
+        nextStore = { ...store, depositMethods: cleanMethods };
       } else if (action === 'savePlans' && Array.isArray(body?.plans)) {
         nextStore = { ...store, plans: body.plans.slice(0, 50) };
       } else if (action === 'saveBanners' && Array.isArray(body?.banners)) {

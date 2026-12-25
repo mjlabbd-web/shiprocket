@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   Copy,
-  Loader2,
   ShieldCheck,
 } from 'lucide-react';
 import { DEFAULT_DEPOSIT_METHODS, RECHARGE_AMOUNTS } from '../data/plans';
@@ -31,7 +30,7 @@ export function RechargeView({
   balance,
   depositMethods = DEFAULT_DEPOSIT_METHODS,
   depositRequests = [],
-  minDeposit = 300,
+  minDeposit = 450,
   onBack,
   onHistory,
   onDeposit,
@@ -44,7 +43,6 @@ export function RechargeView({
   const [step, setStep] = useState<'form' | 'loading' | 'checkout' | 'done'>('form');
   const [countdown, setCountdown] = useState(900); // 15:00
   const [trxId, setTrxId] = useState('');
-  const [senderNumber, setSenderNumber] = useState('');
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedAmount, setSubmittedAmount] = useState(0);
@@ -106,48 +104,17 @@ export function RechargeView({
 
   const handleSubmitPayment = () => {
     const parsed = Number(selectedAmount);
-    if (!senderNumber.trim() || senderNumber.replace(/\D/g, '').length < 8) {
-      setError('Please enter your sender mobile number.');
-      return;
-    }
     if (!trxId.trim() || trxId.trim().length < 4) {
       setError('Please enter a valid Transaction ID (TrxID).');
       return;
     }
     setError(null);
-    onDeposit(parsed, selectedMethod.name, trxId.trim(), senderNumber.trim());
+    onDeposit(parsed, selectedMethod.name, trxId.trim());
     setSubmittedAmount(parsed);
     setStep('done');
     setTrxId('');
-    setSenderNumber('');
     setSelectedAmount('');
   };
-
-  // GoPay-style 3-second Loading Screen
-  if (step === 'loading') {
-    return (
-      <div className="min-h-[calc(100vh-68px)] bg-white flex flex-col items-center justify-center px-6 text-center">
-        <div
-          className={`w-16 h-16 rounded-[20px] ${brandBg} text-white flex items-center justify-center shadow-lg mb-5`}
-        >
-          <Loader2 className="w-8 h-8 animate-spin" />
-        </div>
-        <h1 className="text-[20px] font-bold text-slate-900">
-          Connecting to {selectedMethod.name} Gateway
-        </h1>
-        <p className="mt-2 text-[14px] text-slate-500">
-          Preparing your GoPay secure checkout for ৳{formatTk(Number(selectedAmount) || 0)}...
-        </p>
-        <div className="mt-6 w-56 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-          <div className={`h-full w-full origin-left ${brandBg} animate-[pulse_1s_ease-in-out_infinite]`} />
-        </div>
-        <div className="mt-5 inline-flex items-center gap-1.5 text-[12px] text-slate-400">
-          <ShieldCheck className="w-4 h-4 text-[#14B473]" />
-          <span>Please wait 3 seconds</span>
-        </div>
-      </div>
-    );
-  }
 
   // GoPay-style Payment Checkout Page
   if (step === 'checkout') {
@@ -221,22 +188,7 @@ export function RechargeView({
           {/* Confirm Form */}
           <div className="bg-white rounded-[20px] p-5 shadow-card-soft space-y-3.5">
             <div className="text-[13px] font-semibold text-slate-700">
-              Step 2 · Verify Payment Details
-            </div>
-            <div>
-              <label className="block text-[12px] font-medium text-slate-500 mb-1">
-                Your {selectedMethod.name} Number
-              </label>
-              <input
-                type="tel"
-                value={senderNumber}
-                onChange={(e) => {
-                  setSenderNumber(e.target.value);
-                  setError(null);
-                }}
-                placeholder="01XXXXXXXXX"
-                className="w-full h-11 rounded-[10px] bg-[#F3F6FA] px-4 text-[14.5px] text-slate-900 outline-none focus:ring-2 focus:ring-[#246BFD]/30"
-              />
+              Step 2 · Enter Transaction ID
             </div>
 
             <div>
@@ -445,7 +397,7 @@ export function RechargeView({
           <ul className="space-y-2 text-[13.5px] text-slate-500 leading-relaxed">
             <li>1. The minimum recharge amount is ৳{minDeposit.toFixed(2)}.</li>
             <li>2. Select bKash or Nagad to open the GoPay checkout page.</li>
-            <li>3. Enter your sender number and TrxID to submit for admin approval.</li>
+            <li>3. Enter your Transaction ID (TrxID) to submit for admin approval.</li>
             <li>4. All recharge entries appear in your history and live panel.</li>
           </ul>
         </div>
@@ -472,8 +424,21 @@ export function RechargeView({
                       <div className="font-semibold text-slate-800 truncate">
                         {maskPhone(item.userPhone)}
                       </div>
-                      <div className="text-[11.5px] text-slate-400">
-                        {item.method} · {item.status}
+                      <div className="text-[11.5px] text-slate-400 flex items-center gap-1.5 flex-wrap mt-0.5">
+                        <span>{item.method}</span>
+                        <span>·</span>
+                        <span
+                          className={`font-semibold ${
+                            item.status === 'Approved'
+                              ? 'text-emerald-600'
+                              : item.status === 'Rejected'
+                                ? 'text-rose-600'
+                                : 'text-amber-600'
+                          }`}
+                        >
+                          {item.status}
+                        </span>
+                        {item.createdAt && <span>· {item.createdAt}</span>}
                       </div>
                     </div>
                     <span className="font-bold text-[#14B473] tabular-nums shrink-0">
@@ -486,6 +451,34 @@ export function RechargeView({
           )}
         </div>
       </div>
+
+      {/* 3-second dimmed loading overlay with 3 animated white dots (matching user screenshot) */}
+      {step === 'loading' && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Loading payment gateway"
+          className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center"
+        >
+          <div className="flex items-center gap-3.5">
+            <span
+              className="w-4 h-4 rounded-full bg-white animate-loader-dot"
+              style={{ animationDelay: '0ms' }}
+            />
+            <span
+              className="w-5 h-5 rounded-full bg-white animate-loader-dot"
+              style={{ animationDelay: '180ms' }}
+            />
+            <span
+              className="w-5 h-5 rounded-full bg-white animate-loader-dot"
+              style={{ animationDelay: '360ms' }}
+            />
+          </div>
+          <span className="sr-only">
+            <ShieldCheck className="w-4 h-4" /> Loading payment page...
+          </span>
+        </div>
+      )}
     </div>
   );
 }

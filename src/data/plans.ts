@@ -2,6 +2,24 @@ import type { InvestmentPlan } from '../types';
 
 export const REGISTRATION_BONUS = 200;
 
+export const PLAN_IMAGES: Record<string, string> = {
+  'vip1-becss': '/src/assets/images/plan_vip1_ship_1798159209248.jpg',
+  'vip2-biomass': '/src/assets/images/plan_vip2_jet_1798159211203.jpg',
+  'vip3-hydro': '/src/assets/images/plan_vip3_vessel_1798159211229.jpg',
+  'vip4-solar': '/src/assets/images/plan_vip4_aircargo_1798159211256.jpg',
+  'vip5-wind': '/src/assets/images/plan_vip5_fleet_1798159210501.jpg',
+};
+
+export const getPlanImage = (planId: string, vip?: string): string => {
+  if (PLAN_IMAGES[planId]) return PLAN_IMAGES[planId];
+  const v = (vip || '').toUpperCase();
+  if (v.includes('2')) return PLAN_IMAGES['vip2-biomass'];
+  if (v.includes('3')) return PLAN_IMAGES['vip3-hydro'];
+  if (v.includes('4')) return PLAN_IMAGES['vip4-solar'];
+  if (v.includes('5')) return PLAN_IMAGES['vip5-wind'];
+  return PLAN_IMAGES['vip1-becss'];
+};
+
 export const INVESTMENT_PLANS: InvestmentPlan[] = [
   {
     id: 'vip1-becss',
@@ -11,6 +29,7 @@ export const INVESTMENT_PLANS: InvestmentPlan[] = [
     dailyIncome: 35,
     totalRevenue: 770,
     cycleDays: 22,
+    image: PLAN_IMAGES['vip1-becss'],
   },
   {
     id: 'vip2-biomass',
@@ -20,6 +39,7 @@ export const INVESTMENT_PLANS: InvestmentPlan[] = [
     dailyIncome: 50,
     totalRevenue: 1250,
     cycleDays: 25,
+    image: PLAN_IMAGES['vip2-biomass'],
   },
   {
     id: 'vip3-hydro',
@@ -29,6 +49,7 @@ export const INVESTMENT_PLANS: InvestmentPlan[] = [
     dailyIncome: 95,
     totalRevenue: 2660,
     cycleDays: 28,
+    image: PLAN_IMAGES['vip3-hydro'],
   },
   {
     id: 'vip4-solar',
@@ -38,6 +59,7 @@ export const INVESTMENT_PLANS: InvestmentPlan[] = [
     dailyIncome: 210,
     totalRevenue: 6300,
     cycleDays: 30,
+    image: PLAN_IMAGES['vip4-solar'],
   },
   {
     id: 'vip5-wind',
@@ -47,11 +69,12 @@ export const INVESTMENT_PLANS: InvestmentPlan[] = [
     dailyIncome: 460,
     totalRevenue: 16100,
     cycleDays: 35,
+    image: PLAN_IMAGES['vip5-wind'],
   },
 ];
 
 export const RECHARGE_AMOUNTS = [
-  300, 500, 1000,
+  450, 500, 1000,
   2000, 3000, 4000,
   5000, 10000, 20000,
 ];
@@ -144,7 +167,7 @@ export const DEFAULT_DEPOSIT_METHODS = [
 ];
 
 export const DEFAULT_ADMIN_SETTINGS = {
-  minDeposit: 300,
+  minDeposit: 450,
   minWithdraw: 10,
   level1Rate: 20,
   level2Rate: 3,
